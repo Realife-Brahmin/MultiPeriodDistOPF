@@ -95,6 +95,13 @@ function optimizer_for(name)
     error("unknown solver $name")
 end
 
+# User plus system CPU time of this process and all its threads (Linux /proc; NaN elsewhere).
+function proc_cpu_s()
+    Sys.islinux() || return NaN
+    f=split(split(read("/proc/self/stat",String),')')[end])   # fields after the command name
+    return (parse(Int,f[12])+parse(Int,f[13]))/100   # utime, stime in clock ticks (CLK_TCK=100)
+end
+
 function conic_main()
     system=ARGS[1]; T=parse(Int,ARGS[2]); out=abspath(ARGS[3]); mkpath(out); solvers=split(ARGS[4],',')
     d=deserialize(joinpath(SHARED,"..","..","results","network_filterddp","network_data_$(system)_T$(T)_periodic.jls"))
@@ -115,7 +122,13 @@ function conic_main()
             # solver may return at once when asked to re-solve an unchanged model.
             warm=make_conic_model(d,optimizer_for(name)); optimize!(warm.m); warm=nothing; GC.gc()
             build0=time_ns(); s=make_conic_model(d,optimizer_for(name)); build_s=(time_ns()-build0)/1e9
-            tick=time_ns(); optimize!(s.m); wall=(time_ns()-tick)/1e9
+            # CONIC_GRB_LOG=path: Gurobi's own log of the timed solve only (barrier iterations with
+            # elapsed time, and the thread count it actually used).
+            if name=="gurobi" && haskey(ENV,"CONIC_GRB_LOG")
+                set_attribute(s.m,"LogToConsole",0); set_attribute(s.m,"LogFile",ENV["CONIC_GRB_LOG"]); set_attribute(s.m,"OutputFlag",1)
+            end
+            cpu0=proc_cpu_s(); tick=time_ns(); optimize!(s.m); wall=(time_ns()-tick)/1e9; cpu=proc_cpu_s()-cpu0
+            @printf("CONIC_CPU solver=%s cpu_s=%.1f wall_s=%.3f mean_busy_cores=%.2f threads_param=%s\n",name,cpu,wall,cpu/max(wall,1e-9),get(ENV,"CONIC_THREADS","1"))
             status=string(termination_status(s.m)); iterations=try MOI.get(s.m,MOI.BarrierIterations()) catch; -1 end
             if !has_values(s.m)
                 @printf("CONIC solver=%s status=%s wall_s=%.3f no solution\n",name,status,wall); continue
@@ -127,7 +140,7 @@ function conic_main()
         @printf("CONIC solver=%s status=%s iterations=%d wall_s=%.3f objective=%.9f violation=%.3e cone_gap=%.3e maxrss_gb=%.2f\n",
             name,status,iterations,wall,pm.objective,pm.original_primal,pm.soc_equality_gap,Sys.maxrss()/2^30); flush(stdout)
         push!(rows,join((system,T,name,status,iterations,wall,pm.objective,pm.original_primal,pm.soc_equality_gap),','))
-        serialize(joinpath(out,"$(name)_dispatch.jls"),Dict(:system=>system,:T=>T,:objective=>pm.objective,:u=>us,:B=>bb,:status=>status))
+        serialize(joinpath(out,"$(name)_dispatch.jls"),Dict(:system=>system,:T=>T,:objective=>pm.objective,:u=>us,:B=>bb,:eta=>sc_eta(),:status=>status))
         s=nothing; GC.gc()
     end
     open(joinpath(out,"conic_summary.csv"),"w") do io
