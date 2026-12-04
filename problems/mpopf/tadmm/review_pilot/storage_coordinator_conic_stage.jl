@@ -170,6 +170,10 @@ end
 function make_coordinator_conic(d;idx=eachindex(d[:Bset]))
     T=d[:T]; bs=d[:Bset][idx]; dt=d[:delta_t_h]; nb=length(bs)
     m=Model(stage_optimizer())
+    # SC_CONIC_BATTERY_OPTS="name=value;...": parameters for the battery step only. With MOSEK at
+    # 1e-8 the step's z is off by ~2e-5 p.u. RMS, which is the tADMM residual floor on large10k;
+    # MSK_DPAR_INTPNT_QO_TOL_*=1e-10 cuts that 250-fold for ~0.07 s per step.
+    for (k,v) in conic_iter_opts("SC_CONIC_BATTERY_OPTS"); set_attribute(m,k,v); end
     @variable(m,z[1:nb,1:T]); @variable(m,b[1:nb,1:T]); scd=AffExpr[]
     pcs=Matrix{Any}(nothing,nb,T); pds=Matrix{Any}(nothing,nb,T)
     for (n,j) in enumerate(bs),t in 1:T

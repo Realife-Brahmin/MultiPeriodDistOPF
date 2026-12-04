@@ -28,7 +28,19 @@ function make_conic_model(d,optimizer)
     (screened && screen.drop_ps) || for t in owned; set_lower_bound(ps[t],0.0); end
     @variable(m,p[es,owned]); @variable(m,q[es,owned]); @variable(m,v[ns,owned]); @variable(m,ell[es,owned]>=0)
     @variable(m,qd[ds,owned]); @variable(m,pb[bs,owned]); @variable(m,b[bs,owned])
-    @objective(m,Min,sum(d[:LoadShapeCost][t]*base*dt*ps[t] for t in owned)+sum(d[:C_B]*base^2*dt*pb[j,t]^2 for j in bs,t in owned))
+    # CONIC_OBJ_SCALE=auto divides the objective by base*dt*max(price) (exact; as SC_CONIC_OBJ_SCALE in
+    # the tADMM periods). CONIC_PB_EPI=1 states each battery cost through its own epigraph
+    # w >= pb^2 (a 3-dimensional rotated cone) instead of a quadratic objective, which MOSEK cannot
+    # take with cones and JuMP turns into one cone over every battery-period. Both exact; the
+    # reported objective is recomputed from the dispatch.
+    osc=get(ENV,"CONIC_OBJ_SCALE","1")=="auto" ? 1/(base*dt*maximum(d[:LoadShapeCost][t] for t in owned)) : 1.0
+    if get(ENV,"CONIC_PB_EPI","0")=="1"
+        @variable(m,wb[bs,owned]>=0)
+        for j in bs, t in owned; @constraint(m,[wb[j,t],0.5,pb[j,t]] in RotatedSecondOrderCone()); end
+        @objective(m,Min,osc*(sum(d[:LoadShapeCost][t]*base*dt*ps[t] for t in owned)+sum(d[:C_B]*base^2*dt*wb[j,t] for j in bs,t in owned)))
+    else
+        @objective(m,Min,osc*(sum(d[:LoadShapeCost][t]*base*dt*ps[t] for t in owned)+sum(d[:C_B]*base^2*dt*pb[j,t]^2 for j in bs,t in owned)))
+    end
     for t in owned
         @constraint(m,ps[t]==sum(p[e,t] for e in d[:L1set]))
         @constraint(m,qs[t]==sum(q[e,t] for e in d[:L1set]))

@@ -58,7 +58,7 @@ sampled() {  # sampled dir log -- command...
 
 # 1-2. Centralized conic solve: one thread, then the whole allocation. Each does a warm-up
 # solve and a timed solve on a fresh model; Gurobi's own log covers the timed solve only.
-ARMS=""; [[ $CONIC == 1 ]] && ARMS="g1 gmt"
+ARMS=""; [[ $CONIC == 1 ]] && ARMS=${SC_MATCHED_ARMS-"g1 gmt"}   # SC_MATCHED_ARMS="" skips them (give SC_REFERENCE)
 for arm in $ARMS; do
  dir="$OUT/central_$arm"; mkdir -p "$dir"
  th=1; [[ $arm == gmt ]] && th=$GMT
