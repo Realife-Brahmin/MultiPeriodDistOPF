@@ -89,8 +89,11 @@ function optimizer_for(name)
             ("FeasibilityTol"=>parse(Float64,ENV["CONIC_FEASTOL"]) for _ in 1:haskey(ENV,"CONIC_FEASTOL"))...)
     elseif name=="mosek"
         return optimizer_with_attributes(Main.MosekTools.Optimizer,"QUIET"=>true,"MSK_IPAR_NUM_THREADS"=>parse(Int,get(ENV,"CONIC_THREADS","1")),
-            "MSK_DPAR_INTPNT_CO_TOL_REL_GAP"=>parse(Float64,get(ENV,"CONIC_TOL","1e-8")),"MSK_DPAR_INTPNT_CO_TOL_PFEAS"=>parse(Float64,get(ENV,"CONIC_TOL","1e-8")),
-            "MSK_DPAR_INTPNT_CO_TOL_DFEAS"=>parse(Float64,get(ENV,"CONIC_TOL","1e-8")))
+            # MOSEK has no tolerance for the cones alone: CONIC_QCPTOL (Gurobi's BarQCPConvTol, which
+            # keeps the cones tight) sets all three conic tolerances here when given.
+            "MSK_DPAR_INTPNT_CO_TOL_REL_GAP"=>parse(Float64,get(ENV,"CONIC_QCPTOL",get(ENV,"CONIC_TOL","1e-8"))),
+            "MSK_DPAR_INTPNT_CO_TOL_PFEAS"=>parse(Float64,get(ENV,"CONIC_QCPTOL",get(ENV,"CONIC_TOL","1e-8"))),
+            "MSK_DPAR_INTPNT_CO_TOL_DFEAS"=>parse(Float64,get(ENV,"CONIC_QCPTOL",get(ENV,"CONIC_TOL","1e-8"))))
     end
     error("unknown solver $name")
 end
