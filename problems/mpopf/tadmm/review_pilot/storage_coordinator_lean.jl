@@ -169,7 +169,7 @@ function run_lean(d,system;rho,rho_end,ramp,maxiter,reference,no_tol,phase,out,e
                         pcr[chunks[w],:]=r.pc; pdr[chunks[w],:]=r.pd; br[chunks[w],:]=r.b
                     end
                     raw=Dict{Symbol,Any}(:pc_raw=>pcr,:pd_raw=>pdr,:b_raw=>br,:z_iter=>copy(z),:z_final=>copy(zrep),
-                        :cscd=>get(ENV,"SC_CSCD","1e-6"),:loss_form=>get(ENV,"SC_LOSS_FORM","throughput"))
+                        :cscd=>get(ENV,"SC_SCD_LOSS_ALPHA",get(ENV,"SC_CSCD","1e-6")),:loss_form=>(haskey(ENV,"SC_SCD_LOSS_ALPHA") ? "naps" : get(ENV,"SC_LOSS_FORM","throughput")))
                 end
                 phase=="timed" && serialize(joinpath(out,"converged_dispatch.jls"),merge(Dict{Symbol,Any}(:system=>system,:T=>T,:objective=>objective,:u=>rus,:B=>zb,:eta=>sc_eta(),:status=>"SC_LEAN_CONVERGED",:iteration=>k),raw))
                 break
