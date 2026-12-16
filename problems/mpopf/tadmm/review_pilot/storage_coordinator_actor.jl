@@ -34,6 +34,12 @@ function sc_xstep!(zc,uc,rho,k)
 end
 
 # Update II for this worker's batteries. target has one row per battery of the chunk.
+# Diagnostic (SC_DUMP_RAW): the charge/discharge powers and energy of this worker's last battery step.
+function sc_raw_battery()
+    c=get(SC,:coord,nothing); (c===nothing || !hasproperty(c,:pcs) || c.pcs[1,1]===nothing) && return nothing
+    return (;pc=value.(c.pcs),pd=value.(c.pds),b=value.(c.b))
+end
+
 function sc_zstep!(target,k;weights=nothing)
     tick=time_ns()
     weights===nothing || sc_conic() && error("SC_PERIOD_RHO is not implemented for the conic battery step")

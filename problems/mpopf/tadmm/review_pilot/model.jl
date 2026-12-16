@@ -153,6 +153,7 @@ function make_model(d, owned; local_window=false, rho=0.0)
         set_start_value(qs[t],sum(qq[lpos[e]] for e in d[:L1set]))
         for j in ds; set_start_value(qd[j,t],0.0); end
     end
+    pcs=Dict{Tuple{Int,Int},VariableRef}(); pds=Dict{Tuple{Int,Int},VariableRef}()
     for j in bs
         for t in times
             set_lower_bound(b[j,t],d[:soc_min][j]*d[:B_R_pu][j])
@@ -167,10 +168,17 @@ function make_model(d, owned; local_window=false, rho=0.0)
             if eta<1   # charging and discharging powers with efficiency eta each way (SC_ETA)
                 pc=@variable(m,lower_bound=0,upper_bound=d[:P_B_R_pu][j]); pd=@variable(m,lower_bound=0,upper_bound=d[:P_B_R_pu][j])
                 @constraint(m,pb[j,t]==pd-pc); @constraint(m,b[j,t]==prev+dt*(eta*pc-pd/eta))
+                pcs[(j,t)]=pc; pds[(j,t)]=pd
             else
                 @constraint(m,b[j,t]==prev-dt*pb[j,t])
             end
         end
+    end
+    # SC_CENTRAL_CSCD=w (diagnostic, whole-horizon model only): add w*sum((1-eta)pc+(1/eta-1)pd), the
+    # NAPS storage-loss term, to the objective. physical_metrics still scores the original objective.
+    wl=parse(Float64,get(ENV,"SC_CENTRAL_CSCD","0"))
+    if wl>0 && !local_window && !isempty(pcs)
+        eta=sc_eta(); set_objective_function(m,objective_function(m)+wl*sum((1-eta)*pcs[k]+(1/eta-1)*pds[k] for k in keys(pcs)))
     end
     vars=all_variables(m); initial=start_value.(vars)
     warm_start=local_window ? get(ENV,"TADMM_WARM_START","primal") : "primal"
@@ -180,7 +188,7 @@ function make_model(d, owned; local_window=false, rho=0.0)
     energy_vars=local_window ? VariableRef[b[j,t] for t in times for j in bs] : VariableRef[]
     constraints=warm_start=="primal_dual" ? all_constraints(m;include_variable_in_set_constraints=true) : ConstraintRef[]
     reuse=StageReuse(rho,warm_start,objective_update,energy_vars,zeros(length(energy_vars)),constraints,0)
-    return (;m,ps,qs,p,q,v,ell,qd,pb,b,cost,times,dyn,owned,vars,initial,layout,local_policy,local_primal_report,reuse)
+    return (;m,ps,qs,p,q,v,ell,qd,pb,b,pcs,pds,cost,times,dyn,owned,vars,initial,layout,local_policy,local_primal_report,reuse)
 end
 
 function solve_checked!(s; reuse=false,allow_iteration_limit=false)
