@@ -8,6 +8,29 @@ feeders with **solar PV, batteries and multiple substations**.
 **[Getting started](#getting-started)** ·
 **[Citation](#citation)**
 
+## IAS Transactions | tADMM, December 2026 revision
+
+**Scalable Multi-Period Optimal Power Flow in Distribution Systems Using Temporal Decomposition**
+
+Aryan Ritwajeet Jha, Rahul Kumar Gupta, Subho Paul, and Anamika Dubey.
+
+[**Revision release**](https://github.com/Realife-Brahmin/MultiPeriodDistOPF/releases/tag/261221-ias-trans-tadmm-revision) ·
+[Model and reproduction guide](problems/mpopf/tadmm/README.md) ·
+[Benchmark results](problems/mpopf/tadmm/ias_revision/README.md)
+
+The study coordinates per-period network OPFs with whole-horizon battery
+schedules using net battery power. The revised formulation includes line
+losses and charging/discharging efficiencies. Experiments cover three
+balanced radial distribution feeders, up to 10,321 buses, 1,020 batteries,
+and 288 periods. On the 10,321-bus, 288-period case, tADMM completed in
+93 s compared with 666 s for centralized Ipopt/MA57.
+
+The fixed December release includes the implementation, network inputs,
+documented benchmark settings and available numerical records. The
+[July 2026 release](https://github.com/Realife-Brahmin/MultiPeriodDistOPF/releases/tag/260731-ias-trans-tadmm) is preserved
+as an earlier snapshot. For the multi-source study, see the
+[PESGM 2027 release](https://github.com/Realife-Brahmin/MultiPeriodDistOPF/releases/tag/msopf-pesgm2027-v1.0.1).
+
 ## Three research lines
 
 The repository holds three independent lines of work on the same branch-flow
