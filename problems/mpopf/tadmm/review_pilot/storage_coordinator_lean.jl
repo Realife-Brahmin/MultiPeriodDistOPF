@@ -160,7 +160,18 @@ function run_lean(d,system;rho,rho_end,ramp,maxiter,reference,no_tol,phase,out,e
             end
             if violation<=no_tol
                 converged=k
-                phase=="timed" && serialize(joinpath(out,"converged_dispatch.jls"),Dict(:system=>system,:T=>T,:objective=>objective,:u=>rus,:B=>zb,:eta=>sc_eta(),:status=>"SC_LEAN_CONVERGED",:iteration=>k))
+                raw=Dict{Symbol,Any}()
+                if phase=="timed" && get(ENV,"SC_DUMP_RAW","0")=="1"   # the last battery step's raw pc, pd, energy (before any net replacement)
+                    pcr=fill(NaN,nb,T); pdr=fill(NaN,nb,T); br=fill(NaN,nb,T)
+                    for w in 1:W
+                        isempty(chunks[w]) && continue
+                        r=fetch(remotecall(sc_raw_battery,SC_WIDS[w])); r===nothing && continue
+                        pcr[chunks[w],:]=r.pc; pdr[chunks[w],:]=r.pd; br[chunks[w],:]=r.b
+                    end
+                    raw=Dict{Symbol,Any}(:pc_raw=>pcr,:pd_raw=>pdr,:b_raw=>br,:z_iter=>copy(z),:z_final=>copy(zrep),
+                        :cscd=>get(ENV,"SC_SCD_LOSS_ALPHA",get(ENV,"SC_CSCD","1e-6")),:loss_form=>(haskey(ENV,"SC_SCD_LOSS_ALPHA") ? "naps" : get(ENV,"SC_LOSS_FORM","throughput")))
+                end
+                phase=="timed" && serialize(joinpath(out,"converged_dispatch.jls"),merge(Dict{Symbol,Any}(:system=>system,:T=>T,:objective=>objective,:u=>rus,:B=>zb,:eta=>sc_eta(),:status=>"SC_LEAN_CONVERGED",:iteration=>k),raw))
                 break
             end
         end
@@ -202,7 +213,12 @@ function lean_main()
         cu,cb=dispatch([central],d); cm=physical_metrics(d,cu,cb); reference=cm.objective
         cno=findfirst(r->abs(r[2]-trace[end][2])<=1e-3*max(1.0,abs(trace[end][2])) && r[3]<=no_tol,trace)
         @printf("CENTRAL objective=%.12f violation=%.3e iterations=%d wall_s=%.3f within_0.1%%_s=%.3f\n",reference,cm.original_primal,trace[end][1],central_wall,trace[cno][4])
-        serialize(joinpath(out,"central_dispatch.jls"),Dict(:system=>system,:T=>T,:objective=>cm.objective,:u=>cu,:B=>cb,:eta=>sc_eta(),:status=>"LOCALLY_SOLVED"))
+        raw=Dict{Symbol,Any}()
+        if get(ENV,"SC_DUMP_RAW","0")=="1" && !isempty(central.pcs)   # raw charge/discharge powers and model energy
+            bsr=d[:Bset]; raw[:pc_raw]=[value(central.pcs[(j,t)]) for j in bsr, t in 1:T]; raw[:pd_raw]=[value(central.pds[(j,t)]) for j in bsr, t in 1:T]
+            raw[:b_raw]=[value(central.b[j,t]) for j in bsr, t in 1:T]; raw[:central_cscd]=get(ENV,"SC_CENTRAL_CSCD","0")
+        end
+        serialize(joinpath(out,"central_dispatch.jls"),merge(Dict{Symbol,Any}(:system=>system,:T=>T,:objective=>cm.objective,:u=>cu,:B=>cb,:eta=>sc_eta(),:status=>"LOCALLY_SOLVED"),raw))
         central=nothing; cu=nothing; cb=nothing; GC.gc(); GC.gc()
         stamp("central_released")
         central_no_s=trace[cno][4]

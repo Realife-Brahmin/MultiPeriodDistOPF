@@ -137,12 +137,15 @@ function make_coordinator(d;idx=eachindex(d[:Bset]))
             pc=@variable(m,lower_bound=0,upper_bound=d[:P_B_R_pu][j]); pd=@variable(m,lower_bound=0,upper_bound=d[:P_B_R_pu][j])
             @constraint(m,z[n,t]==pd-pc)
             @constraint(m,b[n,t]==(t==1 ? d[:B0_pu][j] : b[n,t-1])+dt*(eta*pc-pd/eta))
-            push!(scd,pc+pd); pcs[n,t]=pc; pds[n,t]=pd
+            # The NAPS loss (1-eta)pc+(1/eta-1)pd (Jha 2024) with weight SC_SCD_LOSS_ALPHA, as in the frozen
+            # source of the Dec 13 MA57 reruns; SC_LOSS_FORM=naps with SC_CSCD does the same. Neither set:
+            # the earlier throughput term 1e-6*(pc+pd).
+            push!(scd,(haskey(ENV,"SC_SCD_LOSS_ALPHA") || get(ENV,"SC_LOSS_FORM","throughput")=="naps") ? (1-eta)*pc+(1/eta-1)*pd : pc+pd); pcs[n,t]=pc; pds[n,t]=pd
         else
             @constraint(m,b[n,t]==(t==1 ? d[:B0_pu][j] : b[n,t-1])-dt*z[n,t])
         end
     end
-    @objective(m,Min,sum(z[n,t]^2 for n in 1:nb,t in 1:T)+1e-6*sum(scd;init=0.0))
+    @objective(m,Min,sum(z[n,t]^2 for n in 1:nb,t in 1:T)+parse(Float64,get(ENV,"SC_SCD_LOSS_ALPHA",get(ENV,"SC_CSCD","1e-6")))*sum(scd;init=0.0))
     return (;m,z,b,pcs,pds,vars=all_variables(m))
 end
 

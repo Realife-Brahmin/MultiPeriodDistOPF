@@ -34,6 +34,14 @@ function sc_xstep!(zc,uc,rho,k)
 end
 
 # Update II for this worker's batteries. target has one row per battery of the chunk.
+# Diagnostic (SC_DUMP_RAW): the charge/discharge powers and energy of this worker's last battery step.
+# Saved right after each solve (the pinned step modifies the model afterwards, which clears its values).
+sc_raw_battery()=get(SC,:raw_battery,nothing)
+function sc_save_raw!(c)
+    get(ENV,"SC_DUMP_RAW","0")=="1" && hasproperty(c,:pcs) && c.pcs[1,1]!==nothing &&
+        (SC[:raw_battery]=(;pc=value.(c.pcs),pd=value.(c.pds),b=value.(c.b)))
+end
+
 function sc_zstep!(target,k;weights=nothing)
     tick=time_ns()
     weights===nothing || sc_conic() && error("SC_PERIOD_RHO is not implemented for the conic battery step")
@@ -44,6 +52,7 @@ function sc_zstep!(target,k;weights=nothing)
         return (;z=row.z,solver_s=row.solver_s,elapsed_s=(time_ns()-tick)/1e9)
     end
     z,solver_s=coordinator_step!(SC[:coord],target,k;start=pop!(SC,:coord_resume,nothing),weights)
+    sc_save_raw!(SC[:coord])
     return (;z,solver_s,elapsed_s=(time_ns()-tick)/1e9)
 end
 
@@ -185,6 +194,7 @@ function sc_zstep_pinned!(target,pinned)
     optimize!(c.m)
     ok=termination_status(c.m) in (MOI.LOCALLY_SOLVED,MOI.OPTIMAL)
     z=ok ? value.(c.z) : zeros(0,0)
+    ok && sc_save_raw!(c)
     # SC_PIN_NET=1: where a battery charges and discharges in the same period (the step's way of
     # shedding energy it cannot store), use the net power with the same energy change instead.
     simultaneous=0.0; changed=0

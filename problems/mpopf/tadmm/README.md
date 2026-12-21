@@ -1,123 +1,106 @@
-# tADMM: temporal ADMM for multi-period OPF
+# Temporal ADMM (tADMM) for multi-period optimal power flow
 
-Current status (October 18, 2026): retained companion research code. Earlier
-results remain available for reference; fresh disciplined testing and potentially
-further research are deferred. Historical plotting tools now live in
-[plots/](plots/README.md). No new runs are implied by this documentation update.
+**IAS Transactions manuscript 2026-PSEC-1073 | December 2026 revision**
 
+*Scalable Multi-Period Optimal Power Flow in Distribution Systems Using Temporal Decomposition*
 
-**Temporal ADMM (tADMM)** splits the multi-period OPF along time into small
-per-period branch-flow OPFs, and coordinates them through an augmented-Lagrangian
-consensus on the battery states. This solves horizons that the monolithic
-formulation cannot. A monolithic branch-flow (BF) solver is included as the
-baseline.
+Aryan Ritwajeet Jha, Rahul Kumar Gupta, Subho Paul and Anamika Dubey.
 
-> Companion code for the IAS-Trans paper *"Scalable Multi-Period Optimal Power Flow
-> in Distribution Systems via Temporal Decomposition."* The repository state behind
-> the paper is archived in the
-> [`260731-ias-trans-tadmm`](https://github.com/Realife-Brahmin/MultiPeriodDistOPF/releases/tag/260731-ias-trans-tadmm)
-> release.
+[Fixed code release](https://github.com/Realife-Brahmin/MultiPeriodDistOPF/releases/tag/261221-ias-trans-tadmm-revision) | [Numerical results](ias_revision/README.md) |
+[Network catalogue](../../../test_networks/README.md)
 
-## Install
+## Method
 
-From the repository root:
+tADMM coordinates a network-wide, single-period branch-flow OPF for each
+time period with an independent whole-horizon schedule for each battery.
+The two problems share net battery power. The network formulation is
+SOCP-relaxed, with line losses; the battery schedules include separate
+charge/discharge powers and efficiencies. The coordinator applies scaled
+ADMM updates and dispatch repair. The resulting dispatch can be replayed
+chronologically in OpenDSS.
 
-```bash
-julia --project=problems/mpopf/tadmm -e 'using Pkg; Pkg.instantiate()'
-```
+## Benchmark feeders
 
-Key dependencies: JuMP, Ipopt (default solver), OpenDSSDirect, Plots. Gurobi is
-optional and needs a license.
+| Feeder | Buses | Batteries | Network folder |
+|---|---:|---:|---|
+| ieee123 | 128 | 51 | [ieee123C_1ph](../../../test_networks/ieee123C_1ph) |
+| med2522 | 2,522 | 249 | [ieee2522C_1ph](../../../test_networks/ieee2522C_1ph) |
+| large10k | 10,321 | 1,020 | [large10kC_1ph](../../../test_networks/large10kC_1ph) |
 
-## Quickstart
+All benchmark horizons span 24 hours, with 24, 48, 96, 144, or 288 time
+periods. The [results guide](ias_revision/README.md) maps the relevant
+source files, measurement records and supplementary experiments to the
+December manuscript.
 
-The run scripts activate `problems/mpopf/tadmm` themselves, so after instantiating:
+## Code and environments
 
-```bash
-julia problems/mpopf/tadmm/root_level/run_bf.jl                           # monolithic BF baseline
-JULIA_NUM_THREADS=16 julia problems/mpopf/tadmm/root_level/run_tadmm.jl   # tADMM, parallel over periods
-```
+The revised benchmark drivers are in [review_pilot/](review_pilot).
 
-Configure through [`root_level/config.jl`](root_level/config.jl), or override
-per run with environment variables:
+| File | Purpose |
+|---|---|
+| [storage_coordinator_lean.jl](review_pilot/storage_coordinator_lean.jl) | Centralized reference and process-parallel net-power tADMM, including repair |
+| [model.jl](review_pilot/model.jl) | Shared AC branch-flow optimization model and feasibility checks |
+| [storage_coordinator.jl](review_pilot/storage_coordinator.jl) | Battery dynamics and schedule optimization |
+| [conic_baseline.jl](review_pilot/conic_baseline.jl) | Centralized conic-solver comparison |
+| [run_sequential_dss.jl](review_pilot/run_sequential_dss.jl) | Independent chronological OpenDSS replay |
+| [sample_memory.py](review_pilot/sample_memory.py) | Process and aggregate memory sampling |
+| [Single-node launcher](review_pilot/kamiak_storage_coordinator_lean.sh) / [multinode launcher](review_pilot/kamiak_storage_coordinator_multinode.sh) | Recorded cluster launch configurations |
 
-```bash
-# system and horizon
-SYSTEM_OVERRIDE=ieee123C_1ph T_OVERRIDE=24 julia problems/mpopf/tadmm/root_level/run_tadmm.jl
-# tADMM penalty and tolerance
-RHO_OVERRIDE=15000 EPS_PRI_OVERRIDE=1e-4 julia problems/mpopf/tadmm/root_level/run_tadmm.jl
-```
+The older [root_level/](root_level) and [results/](results) materials
+belong to the July implementation or intermediate experiments. The
+December revision uses the drivers and records identified above.
 
-Outputs go to `problems/mpopf/tadmm/processedData/<system>_T<T>/`, which is gitignored and
-regenerated on each run. The curated results behind the paper are in
-[`results/`](results).
+### Setup and local example
 
-> **Why the scripts are in `root_level/`.** tADMM is parked while other work is
-> active at the repository root, so its entry points live in
-> [`root_level/`](root_level). They resolve their own paths and run the same from
-> there or from the repository root.
+The paper's cluster runs used Julia 1.12.4, JuMP, and Ipopt with the
+external HSL MA57 sparse linear solver. MOSEK 11.2 and Gurobi 13.0.3
+were used in the solver comparison. Proprietary solver binaries and
+licenses are external dependencies. The [Julia project](review_pilot/Project.toml)
+and [manifest](review_pilot/Manifest.toml) record the Ipopt environment;
+[conic_env/](review_pilot/conic_env) supplies the conic-solver project.
 
-## Layout
-
-```text
-problems/mpopf/tadmm/
-  root_level/config.jl          configuration (edit this, then run)
-  root_level/run_bf.jl          monolithic branch-flow baseline
-  root_level/run_tadmm.jl       temporal ADMM entry point
-  root_level/run_rho_sweep.jl   penalty (rho0) tuning sweep
-  root_level/tadmm_socp.jl      single-file interactive runner (VS Code)
-  parse_opendss.jl              OpenDSS feeder parser
-  opendss_validator.jl          checks a solution against an OpenDSS power flow
-  solution_validator.jl         constraint-violation checks
-  logger.jl, Plotter.jl         run logs and figures
-  tex/tadmm_formulation.pdf     the formulation, written out
-```
-
-## Reproducing the paper's results
-
-Every reported `(system, T)` cell (winning penalty `rho0`, BF time, tADMM
-near-optimal time, speedup) is in [`results/summary.csv`](results/summary.csv).
-[`results/README.md`](results/README.md) explains the layout and how the
-trajectory figures are produced.
-
-**Paper name to system ID.** `summary.csv` and the paper use short names; the code
-takes the feeder directory name:
-
-| Paper | `SYSTEM_OVERRIDE` |
-|-------|-------------------|
-| ieee123  | `ieee123C_1ph`  |
-| med2522  | `ieee2522C_1ph` |
-| large10k | `large10kC_1ph` |
-
-**Start here.** The cheapest cell that shows a real speedup takes well under a
-minute:
+From the root of the release snapshot, the following Bash commands
+prepare one small IEEE123 experiment using MUMPS and four workers.
+This illustrates the revised workflow; the paper's timing comparisons
+use the recorded MA57 configurations.
 
 ```bash
-SYSTEM_OVERRIDE=ieee2522C_1ph T_OVERRIDE=6 RHO_OVERRIDE=4000 \
-  JULIA_NUM_THREADS=16 julia problems/mpopf/tadmm/root_level/run_tadmm.jl     # ~30 s, expect ~1.27x over BF
+P=problems/mpopf/tadmm/review_pilot
+julia --project="$P" -e 'using Pkg; Pkg.instantiate()'
+
+PROFILE_PERIODIC=1 julia --project="$P" \
+  problems/mpopf/spar_ddp/examples/power_system/export_ieee123c_data.jl ieee123C_1ph 24
+
+export JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export SC_NWORKERS=4 SC_PIN=0 SC_PIN_NET=0 SC_ETA=0.95
+export TADMM_LINEAR_SOLVER=mumps TADMM_SCREEN=substation,vupper,ell
+export TADMM_CB_PROFILE=july TERMINAL_SOC_SOFT=0
+export SC_RHO=2:0.0625:20 SC_BALANCE=2 SC_BALANCE_STEP=1.5
+export SC_EPS_PRI=1e-5 SC_EPS_DUAL=1e-3 SC_SCD_LOSS_ALPHA=0.001
+export SC_CENTRAL_CSCD=0.001
+export SC_REPAIR_MAX_ITER=3000 SC_REFUSE_RHO=4 SC_MAX_ITER=1000
+julia --project="$P" "$P/storage_coordinator_lean.jl" ieee123C_1ph 24 output/ieee123-T24
+
+julia --project="$P" "$P/run_sequential_dss.jl" \
+  output/ieee123-T24/instance.jls output/ieee123-T24/converged_dispatch.jls \
+  output/ieee123-T24/opendss model
 ```
 
-Reproduce any other cell by passing its `rho0_winner` from `summary.csv` as
-`RHO_OVERRIDE`, with `T_OVERRIDE` set to that row's `T`.
+The driver exports a timed convergence trace and accepted dispatch
+when repair succeeds. The serialized periodic input is generated by the
+exporter. Use a fresh output directory for each run. For cluster runs,
+adapt the recorded launchers to your own Julia, Slurm and solver
+installation. Historical run configurations and job logs are described
+in the results guide. The local example has not been rerun during
+release preparation.
 
-**Know the cost before you start.** Times are from a 16-thread run. tADMM
-parallelises over periods, so fewer threads are proportionally slower.
+## Citation and provenance
 
-| Cell | tADMM | BF baseline | Note |
-|------|-------|-------------|------|
-| `ieee123C_1ph`, any `T` | seconds | seconds | solution-quality check; tADMM is *slower* here by design |
-| `ieee2522C_1ph`, `T=6..48` | 0.5–9 min | 0.6–12 min | good middle ground |
-| `ieee2522C_1ph`, `T=144` | ~23 min | ~3.5 h | the 9.31x headline |
-| `large10kC_1ph`, `T=48` | ~1.6 h | **fails after ~4.9 h** | see below |
-
-**The `large10k, T=48` BF run is *supposed* to fail.** That is the paper's
-headline result: the monolithic solve exhausts memory during MUMPS factorisation
-(~10.5 GB) and never converges, while tADMM completes. If `run_bf.jl` fails on
-that cell, nothing is misconfigured; the reported "BF time" is the wall-clock time
-at failure. Budget ~16 GB of RAM to observe it.
-
-To regenerate a cell's full penalty sweep rather than a single run:
-
-```bash
-SYSTEM_OVERRIDE=ieee2522C_1ph T_OVERRIDE=144 julia problems/mpopf/tadmm/root_level/run_rho_sweep.jl
-```
+When citing the December revision, use the fixed release tag
+`261221-ias-trans-tadmm-revision`. The numerical code snapshot and subsequent supplementary
+records are identified in the [results guide](ias_revision/README.md).
+Please also cite the original network sources and numerical software
+listed in the [network catalogue](../../../test_networks/README.md)
+and [repository citation guidance](../../../CITATION.cff).
+The [MIT license](../../../LICENSE) applies to this repository; external
+solvers and third-party materials retain their own licenses.

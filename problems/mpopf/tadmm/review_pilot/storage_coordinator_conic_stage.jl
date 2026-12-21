@@ -114,13 +114,27 @@ function make_power_stage_conic(d,t;rho)
     else
         cost=@expression(m,d[:LoadShapeCost][t]*base*dt*ps)
     end
-    s=(;m,t,ps,qs,p,q,v,ell,qd,pb,osc,cb=d[:C_B]*base^2*dt,cost,vars=all_variables(m),layout=physical_layout(d),conic=true)
+    # SC_CONIC_PB_EPI=1 gives each battery its own epigraph w_j >= pb_j^2 (a 3-dimensional rotated
+    # cone), so the iteration objective below is linear: a new rho or u - z then changes only
+    # objective coefficients, instead of a quadratic objective the conic solver cannot take directly
+    # (JuMP re-bridges it into one cone over all batteries each iteration). Exact: the coefficient
+    # of w_j is positive, so w_j = pb_j^2 at the optimum.
+    w=nothing
+    if get(ENV,"SC_CONIC_PB_EPI","0")=="1"
+        @variable(m,w[bs]>=0)
+        for j in bs; @constraint(m,[w[j],0.5,pb[j]] in RotatedSecondOrderCone()); end
+    end
+    s=(;m,t,ps,qs,p,q,v,ell,qd,pb,w,osc,cb=d[:C_B]*base^2*dt,cost,vars=all_variables(m),layout=physical_layout(d),conic=true)
     return merge(s,(;opts=conic_set_iter!(s)))
 end
 
 function power_stage_step_conic!(s,d,zt,ut,rho)
     bs=d[:Bset]
-    @objective(s.m,Min,s.osc*(s.cost+sum((s.cb+rho/2)*s.pb[j]^2+rho*(ut[n]-zt[n])*s.pb[j] for (n,j) in enumerate(bs))))
+    if s.w===nothing
+        @objective(s.m,Min,s.osc*(s.cost+sum((s.cb+rho/2)*s.pb[j]^2+rho*(ut[n]-zt[n])*s.pb[j] for (n,j) in enumerate(bs))))
+    else
+        @objective(s.m,Min,s.osc*(s.cost+sum((s.cb+rho/2)*s.w[j]+rho*(ut[n]-zt[n])*s.pb[j] for (n,j) in enumerate(bs))))
+    end
     optimize!(s.m)
     conic_usable(s.m,"stage $(s.t)") || error("stage $(s.t) failed: $(termination_status(s.m))")
     return [value(s.pb[j]) for j in bs],solve_time(s.m),0
@@ -156,6 +170,11 @@ end
 function make_coordinator_conic(d;idx=eachindex(d[:Bset]))
     T=d[:T]; bs=d[:Bset][idx]; dt=d[:delta_t_h]; nb=length(bs)
     m=Model(stage_optimizer())
+    # SC_CONIC_BATTERY_OPTS="name=value;...": parameters for the battery step only. With MOSEK at
+    # 1e-8 the step's z is off by ~2e-5 p.u. RMS, which is the tADMM residual floor on large10k;
+    # Tolerance 1e-10 cuts that 250-fold for ~0.07 s per step. MOSEK gets the step's quadratic objective
+    # as a cone (JuMP bridges it), so its CONIC tolerances (MSK_DPAR_INTPNT_CO_TOL_*) are the ones that act.
+    for (k,v) in conic_iter_opts("SC_CONIC_BATTERY_OPTS"); set_attribute(m,k,v); end
     @variable(m,z[1:nb,1:T]); @variable(m,b[1:nb,1:T]); scd=AffExpr[]
     pcs=Matrix{Any}(nothing,nb,T); pds=Matrix{Any}(nothing,nb,T)
     for (n,j) in enumerate(bs),t in 1:T

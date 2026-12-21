@@ -28,7 +28,19 @@ function make_conic_model(d,optimizer)
     (screened && screen.drop_ps) || for t in owned; set_lower_bound(ps[t],0.0); end
     @variable(m,p[es,owned]); @variable(m,q[es,owned]); @variable(m,v[ns,owned]); @variable(m,ell[es,owned]>=0)
     @variable(m,qd[ds,owned]); @variable(m,pb[bs,owned]); @variable(m,b[bs,owned])
-    @objective(m,Min,sum(d[:LoadShapeCost][t]*base*dt*ps[t] for t in owned)+sum(d[:C_B]*base^2*dt*pb[j,t]^2 for j in bs,t in owned))
+    # CONIC_OBJ_SCALE=auto divides the objective by base*dt*max(price) (exact; as SC_CONIC_OBJ_SCALE in
+    # the tADMM periods). CONIC_PB_EPI=1 states each battery cost through its own epigraph
+    # w >= pb^2 (a 3-dimensional rotated cone) instead of a quadratic objective, which MOSEK cannot
+    # take with cones and JuMP turns into one cone over every battery-period. Both exact; the
+    # reported objective is recomputed from the dispatch.
+    osc=get(ENV,"CONIC_OBJ_SCALE","1")=="auto" ? 1/(base*dt*maximum(d[:LoadShapeCost][t] for t in owned)) : 1.0
+    if get(ENV,"CONIC_PB_EPI","0")=="1"
+        @variable(m,wb[bs,owned]>=0)
+        for j in bs, t in owned; @constraint(m,[wb[j,t],0.5,pb[j,t]] in RotatedSecondOrderCone()); end
+        @objective(m,Min,osc*(sum(d[:LoadShapeCost][t]*base*dt*ps[t] for t in owned)+sum(d[:C_B]*base^2*dt*wb[j,t] for j in bs,t in owned)))
+    else
+        @objective(m,Min,osc*(sum(d[:LoadShapeCost][t]*base*dt*ps[t] for t in owned)+sum(d[:C_B]*base^2*dt*pb[j,t]^2 for j in bs,t in owned)))
+    end
     for t in owned
         @constraint(m,ps[t]==sum(p[e,t] for e in d[:L1set]))
         @constraint(m,qs[t]==sum(q[e,t] for e in d[:L1set]))
@@ -89,10 +101,20 @@ function optimizer_for(name)
             ("FeasibilityTol"=>parse(Float64,ENV["CONIC_FEASTOL"]) for _ in 1:haskey(ENV,"CONIC_FEASTOL"))...)
     elseif name=="mosek"
         return optimizer_with_attributes(Main.MosekTools.Optimizer,"QUIET"=>true,"MSK_IPAR_NUM_THREADS"=>parse(Int,get(ENV,"CONIC_THREADS","1")),
-            "MSK_DPAR_INTPNT_CO_TOL_REL_GAP"=>parse(Float64,get(ENV,"CONIC_TOL","1e-8")),"MSK_DPAR_INTPNT_CO_TOL_PFEAS"=>parse(Float64,get(ENV,"CONIC_TOL","1e-8")),
-            "MSK_DPAR_INTPNT_CO_TOL_DFEAS"=>parse(Float64,get(ENV,"CONIC_TOL","1e-8")))
+            # MOSEK has no tolerance for the cones alone: CONIC_QCPTOL (Gurobi's BarQCPConvTol, which
+            # keeps the cones tight) sets all three conic tolerances here when given.
+            "MSK_DPAR_INTPNT_CO_TOL_REL_GAP"=>parse(Float64,get(ENV,"CONIC_QCPTOL",get(ENV,"CONIC_TOL","1e-8"))),
+            "MSK_DPAR_INTPNT_CO_TOL_PFEAS"=>parse(Float64,get(ENV,"CONIC_QCPTOL",get(ENV,"CONIC_TOL","1e-8"))),
+            "MSK_DPAR_INTPNT_CO_TOL_DFEAS"=>parse(Float64,get(ENV,"CONIC_QCPTOL",get(ENV,"CONIC_TOL","1e-8"))))
     end
     error("unknown solver $name")
+end
+
+# User plus system CPU time of this process and all its threads (Linux /proc; NaN elsewhere).
+function proc_cpu_s()
+    Sys.islinux() || return NaN
+    f=split(split(read("/proc/self/stat",String),')')[end])   # fields after the command name
+    return (parse(Int,f[12])+parse(Int,f[13]))/100   # utime, stime in clock ticks (CLK_TCK=100)
 end
 
 function conic_main()
@@ -115,7 +137,13 @@ function conic_main()
             # solver may return at once when asked to re-solve an unchanged model.
             warm=make_conic_model(d,optimizer_for(name)); optimize!(warm.m); warm=nothing; GC.gc()
             build0=time_ns(); s=make_conic_model(d,optimizer_for(name)); build_s=(time_ns()-build0)/1e9
-            tick=time_ns(); optimize!(s.m); wall=(time_ns()-tick)/1e9
+            # CONIC_GRB_LOG=path: Gurobi's own log of the timed solve only (barrier iterations with
+            # elapsed time, and the thread count it actually used).
+            if name=="gurobi" && haskey(ENV,"CONIC_GRB_LOG")
+                set_attribute(s.m,"LogToConsole",0); set_attribute(s.m,"LogFile",ENV["CONIC_GRB_LOG"]); set_attribute(s.m,"OutputFlag",1)
+            end
+            cpu0=proc_cpu_s(); tick=time_ns(); optimize!(s.m); wall=(time_ns()-tick)/1e9; cpu=proc_cpu_s()-cpu0
+            @printf("CONIC_CPU solver=%s cpu_s=%.1f wall_s=%.3f mean_busy_cores=%.2f threads_param=%s\n",name,cpu,wall,cpu/max(wall,1e-9),get(ENV,"CONIC_THREADS","1"))
             status=string(termination_status(s.m)); iterations=try MOI.get(s.m,MOI.BarrierIterations()) catch; -1 end
             if !has_values(s.m)
                 @printf("CONIC solver=%s status=%s wall_s=%.3f no solution\n",name,status,wall); continue
@@ -127,7 +155,7 @@ function conic_main()
         @printf("CONIC solver=%s status=%s iterations=%d wall_s=%.3f objective=%.9f violation=%.3e cone_gap=%.3e maxrss_gb=%.2f\n",
             name,status,iterations,wall,pm.objective,pm.original_primal,pm.soc_equality_gap,Sys.maxrss()/2^30); flush(stdout)
         push!(rows,join((system,T,name,status,iterations,wall,pm.objective,pm.original_primal,pm.soc_equality_gap),','))
-        serialize(joinpath(out,"$(name)_dispatch.jls"),Dict(:system=>system,:T=>T,:objective=>pm.objective,:u=>us,:B=>bb,:status=>status))
+        serialize(joinpath(out,"$(name)_dispatch.jls"),Dict(:system=>system,:T=>T,:objective=>pm.objective,:u=>us,:B=>bb,:eta=>sc_eta(),:status=>status))
         s=nothing; GC.gc()
     end
     open(joinpath(out,"conic_summary.csv"),"w") do io
