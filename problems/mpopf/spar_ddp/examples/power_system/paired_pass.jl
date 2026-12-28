@@ -162,6 +162,54 @@ function _pp_combine!(x::PintElem, y::PintVal, w::PairWork)
     return PintVal(x.Maa, x.ma)
 end
 
+# FILTERDDP_PAIRED_RIGHT=1 (worker processes, read by procs_worker_setup): the same
+# combination with Y1 = x.Mab / U, one right-sided triangular solve, instead of
+# transposing x.Mab and solving from the left; the products after it use Y1 as
+# it stands. Same algebra and Cholesky fallback. Faster with OpenBLAS on
+# large10k's 1,020 batteries: 45.9 -> 43.7 s at T=96 with the schedule and
+# workers fixed (experiments/dense_merge_fullsolve_nov05, kernel from a6cf5490).
+const _PP_RIGHT = Ref(false)
+function _pp_combine_right!(x::PintElem, y::PintElem, w::PairWork)
+    K = w.K; g = w.g
+    K .= x.Mbb .+ y.Maa
+    g .= x.mb .+ y.ma
+    C = cholesky!(Symmetric(K); check=false)
+    if !issuccess(C)
+        r = pint_combine(x, y)
+        copyto!(x.Maa, r.Maa); copyto!(x.Mab, r.Mab); copyto!(x.Mbb, r.Mbb); copyto!(x.ma, r.ma); copyto!(x.mb, r.mb)
+        return x
+    end
+    U = C.U
+    copyto!(w.Y1, x.Mab); BLAS.trsm!('R', 'U', 'N', 'N', 1.0, U.data, w.Y1)
+    copyto!(w.Y2, y.Mab); ldiv!(U', w.Y2)
+    ldiv!(U', g)
+    BLAS.syrk!('U', 'N', -1.0, w.Y1, 1.0, x.Maa); LinearAlgebra.copytri!(x.Maa, 'U')
+    copyto!(x.Mbb, y.Mbb); BLAS.syrk!('U', 'T', -1.0, w.Y2, 1.0, x.Mbb); LinearAlgebra.copytri!(x.Mbb, 'U')
+    mul!(x.Mab, w.Y1, w.Y2, -1.0, 0.0)
+    mul!(x.ma, w.Y1, g, -1.0, 1.0)
+    copyto!(x.mb, y.mb); mul!(x.mb, w.Y2', g, -1.0, 1.0)
+    return x
+end
+function _pp_combine_right!(x::PintElem, y::PintVal, w::PairWork)
+    K = w.K; g = w.g
+    K .= x.Mbb .+ y.V
+    g .= x.mb .+ y.v
+    C = cholesky!(Symmetric(K); check=false)
+    if !issuccess(C)
+        r = pint_combine(x, y)
+        copyto!(x.Maa, r.V); copyto!(x.ma, r.v)
+        return PintVal(x.Maa, x.ma)
+    end
+    U = C.U
+    copyto!(w.Y1, x.Mab); BLAS.trsm!('R', 'U', 'N', 'N', 1.0, U.data, w.Y1)
+    ldiv!(U', g)
+    BLAS.syrk!('U', 'N', -1.0, w.Y1, 1.0, x.Maa); LinearAlgebra.copytri!(x.Maa, 'U')
+    mul!(x.ma, w.Y1, g, -1.0, 1.0)
+    return PintVal(x.Maa, x.ma)
+end
+_pp_combine_right!(x, y, w::PairWork) = _pp_combine!(x, y, w)      # feeder blocks: the usual kernel
+_pp_merge!(x, y, w::PairWork) = _PP_RIGHT[] ? _pp_combine_right!(x, y, w) : _pp_combine!(x, y, w)
+
 # Collector time (s), bytes allocated (GiB) and collections so far. Its time
 # follows the volume allocated, not how often it runs: held off for a whole
 # pass and run once (med2522 T=24, 0.8 GiB a pass), it took 0.15 s against

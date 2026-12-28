@@ -11,6 +11,9 @@
 # Batteries lose energy, BATTERY_EFFICIENCY each way (default 0.95, the decks' value;
 # 1.0 gives the lossless model of the campaigns up to November). The check after
 # each solve includes the replay with OpenDSS's own batteries carrying the energy.
+# DDP_RIGHT=1: right-sided merge kernel; DDP_LEND=n: up to n BLAS threads a merge, on
+# the cores of idle workers (procs_pass.jl). An arm "ddp-r<0|1>l<n>" sets both, to
+# compare them on one node.
 # DDP_REPS=1 for a diagnostic of the iteration path (default 2, reportable runs).
 #   sbatch ... campaign_job.sh <system> "<T list>" "<arms: ddp ma57 ma97>"
 set -uo pipefail
@@ -23,7 +26,7 @@ unset NO_COLOR FORCE_COLOR OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINI
 M="$C/jobs/${SLURM_JOB_ID}_$SYS"; mkdir -p "$M"
 { date -Is; hostname; julia --version; lscpu; scontrol show job "$SLURM_JOB_ID"; } > "$M/hardware.txt"
 grep -q '6438Y+' "$M/hardware.txt" || { echo "WRONG_NODE"; exit 2; }
-echo "DDP_SPLIT=${DDP_SPLIT:-1} DDP_REPS=${DDP_REPS:-2} BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
+echo "DDP_SPLIT=${DDP_SPLIT:-1} DDP_REPS=${DDP_REPS:-2} DDP_RIGHT=${DDP_RIGHT:-0} DDP_LEND=${DDP_LEND:-1} BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
 squeue -h -w "$SLURMD_NODENAME" -t RUNNING,COMPLETING,SUSPENDED -o '%i %u %C' > "$M/node_jobs.txt"
 P=problems/mpopf/spar_ddp; R=$P/results
 mkdir -p $R/network_filterddp $R/parallel_in_time/logs $R/opendss_check $R/kkt_ordering/captures/solutions
@@ -43,8 +46,10 @@ for T in $TS; do
     for A in $LIST; do
       tag=camp_${SLURM_JOB_ID}_${A}_r$REP
       echo "BEGIN T=$T arm=$A repeat=$REP $(date -Is)" >> "$M/summary.txt"; t0=$(date +%s)
-      if [ "$A" = ddp ]; then
-        FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
+      if [ "${A%%-*}" = ddp ]; then
+        RIGHT=${DDP_RIGHT:-0}; LEND=${DDP_LEND:-1}
+        case $A in ddp-r?l*) RIGHT=${A#ddp-r}; RIGHT=${RIGHT%%l*}; LEND=${A##*l};; esac
+        FILTERDDP_PAIRED_RIGHT=$RIGHT FILTERDDP_PROCS_LEND=$LEND FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
         FILTERDDP_SPLIT_STEP=${DDP_SPLIT:-1} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
           PAIRED_WARMUP=full PAIRED_TOL=$TOL bash $P/examples/power_system/run_paired.sh "$SYS" "$T" procs "$tag" > "$M/run_T${T}_${A}_r$REP.out" 2>&1
         L=$R/parallel_in_time/logs/fddp_${SYS}_T${T}_paired_${tag}.log; O=$R/opendss_check/parsim_${SYS}_T${T}_paired_${tag}.log

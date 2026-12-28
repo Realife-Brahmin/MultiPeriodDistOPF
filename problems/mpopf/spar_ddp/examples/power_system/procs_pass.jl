@@ -93,6 +93,7 @@ const _PW_PASSGC_WANT = Ref(false)    # asked for
 
 function procs_worker_setup(system::String, T::Int, own::Vector{Int}, shared::Vector, sums::Vector=Any[])
     BLAS.set_num_threads(1); _BLAS_DEFAULT[] = 1
+    _PP_RIGHT[] = get(ENV, "FILTERDDP_PAIRED_RIGHT", "0") != "0"
     ENV["FILTERDDP_PAIRED_INPLACE"] = "1"
     t0 = time()
     ptag = haskey(ENV, "REDUCED_PROFILE") ? "_" * ENV["REDUCED_PROFILE"] : ""
@@ -196,6 +197,23 @@ function pw_step1(t::Int, k::Int, μ::Float64, elem)
             el=(time_ns() - t0) / 1e9, gc=_pw_gc() - g0)
 end
 
+# FILTERDDP_PROCS_LEND=n: a round of k combinations keeps only k of the P workers
+# busy (about half of them), so each combination may use the cores of the idle
+# ones: (P + 1) / k BLAS threads, at most n. No core is used that a worker or the
+# coordinator does not already hold. Default 1: one thread each.
+_procs_lend(P::Int, k::Int) = clamp((P + 1) ÷ k, 1, max(1, parse(Int, get(ENV, "FILTERDDP_PROCS_LEND", "1"))))
+function _pw_threads(f, nt::Int)
+    nt <= 1 && return f()
+    BLAS.set_num_threads(nt)
+    try
+        return f()
+    finally
+        BLAS.set_num_threads(1)
+    end
+end
+pw_combine(t::Int, mid::Int, yval::Bool, last::Bool, nt::Int) = _pw_threads(() -> pw_combine(t, mid, yval, last), nt)
+pw_sum_combine(c::Int, mid::Int, yval::Bool, last::Bool, nt::Int) = _pw_threads(() -> pw_sum_combine(c, mid, yval, last), nt)
+
 # One combination: period t's function with the one that starts at period mid
 # (yval: that one is already a value function; last: it is the zero value
 # function after the last period).
@@ -214,11 +232,11 @@ function pw_combine(t::Int, mid::Int, yval::Bool, last::Bool)
         return (el=(time_ns()-t0)/1e9,gc=_pw_gc()-g0)
     end
     if last
-        _pp_combine!(x, _PP_END[], _PP_WORK[1])
+        _pp_merge!(x, _PP_END[], _PP_WORK[1])
     elseif yval
-        _pp_combine!(x, PintVal(_PP_SLOTS[mid].Maa, _PP_SLOTS[mid].ma), _PP_WORK[1])
+        _pp_merge!(x, PintVal(_PP_SLOTS[mid].Maa, _PP_SLOTS[mid].ma), _PP_WORK[1])
     else
-        _pp_combine!(x, _PP_SLOTS[mid], _PP_WORK[1])
+        _pp_merge!(x, _PP_SLOTS[mid], _PP_WORK[1])
     end
     return (el=(time_ns() - t0) / 1e9, gc=_pw_gc() - g0)
 end
@@ -270,7 +288,7 @@ function pw_chunk_reduce(c::Int, a::Int, b::Int)
     S = _PC_SUM[c]; G = _PP_SLOTS[a]
     copyto!(S.Maa, G.Maa); copyto!(S.Mab, G.Mab); copyto!(S.Mbb, G.Mbb); copyto!(S.ma, G.ma); copyto!(S.mb, G.mb)
     for t in a+1:b
-        _pp_combine!(S, _PP_SLOTS[t], _PP_WORK[1])
+        _pp_merge!(S, _PP_SLOTS[t], _PP_WORK[1])
     end
     return (el=(time_ns() - t0) / 1e9, gc=_pw_gc() - g0)
 end
@@ -279,11 +297,11 @@ function pw_sum_combine(c::Int, mid::Int, yval::Bool, last::Bool)
     t0 = time_ns(); g0 = _pw_gc()
     x = _PC_SUM[c]
     if last
-        _pp_combine!(x, _PP_END[], _PP_WORK[1])
+        _pp_merge!(x, _PP_END[], _PP_WORK[1])
     elseif yval
-        _pp_combine!(x, PintVal(_PC_SUM[mid].Maa, _PC_SUM[mid].ma), _PP_WORK[1])
+        _pp_merge!(x, PintVal(_PC_SUM[mid].Maa, _PC_SUM[mid].ma), _PP_WORK[1])
     else
-        _pp_combine!(x, _PC_SUM[mid], _PP_WORK[1])
+        _pp_merge!(x, _PC_SUM[mid], _PP_WORK[1])
     end
     return (el=(time_ns() - t0) / 1e9, gc=_pw_gc() - g0)
 end
@@ -293,7 +311,7 @@ function pw_chunk_close(c::Int, a::Int, b::Int, nchunks::Int)
     t0 = time_ns(); g0 = _pw_gc()
     y = c == nchunks ? _PP_END[] : PintVal(_PC_SUM[c+1].Maa, _PC_SUM[c+1].ma)
     for t in b:-1:a
-        y = _pp_combine!(_PP_SLOTS[t], y, _PP_WORK[1])
+        y = _pp_merge!(_PP_SLOTS[t], y, _PP_WORK[1])
     end
     return (el=(time_ns() - t0) / 1e9, gc=_pw_gc() - g0)
 end
@@ -481,8 +499,9 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
                 for c in i:mid-1; push!(prs, (c, mid)); end
             end
             res = Vector{Any}(undef, length(prs))
+            nt = _procs_lend(length(M.pids), length(prs))
             @sync for (q, (c, mid)) in enumerate(prs)
-                @async res[q] = remotecall_fetch(pw_sum_combine, M.pids[mod1(q, length(M.pids))], c, mid, sval[mid], mid == P + 1)
+                @async res[q] = remotecall_fetch(pw_sum_combine, M.pids[mod1(q, length(M.pids))], c, mid, sval[mid], mid == P + 1, nt)
             end
             for (c, mid) in prs; sval[c] = sval[mid]; end
             srounds += 1; smerges += length(prs)
@@ -514,10 +533,11 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
             for t in i:mid-1; push!(pairs, (t, mid)); end
         end
         res = Vector{Any}(undef, length(pairs))
+        nt = _procs_lend(length(M.pids), length(pairs))
         @sync for (q, (t, mid)) in enumerate(pairs)
             @async res[q] = remotecall_fetch(pw_combine,
                 get(ENV, "FILTERDDP_PROCS_BALANCED", "0") == "1" ? M.pids[mod1(q, length(M.pids))] : M.owner[t],
-                t, mid, isval[mid], mid == N + 1)
+                t, mid, isval[mid], mid == N + 1, nt)
         end
         for (t, mid) in pairs; isval[t] = isval[mid]; end
         rounds += 1; merges += length(pairs)
@@ -725,8 +745,9 @@ function procs_install(system::String, T::Int, nx::Int; data=nothing)
     SPARDDP.AFFINE_DIRECTIONS_HOOK[] = procs_affine_directions
     SPARDDP.AFFINE_ROLLOUT_HOOK[] = procs_affine_rollout!
     SPARDDP.SOLVE_EXIT_HOOK[] = procs_solve_exit
-    @printf("PROCS_SWEEP installed: %d workers for %d periods (at most %d periods a worker), collector=%s, setup %.1f s (slowest worker %.1f s), worker memory %.0f MiB at most, shared %.1f MiB\n",
-            length(pids), T, maximum(count(==(p), owner) for p in pids), get(ENV, "FILTERDDP_PROCS_GC", "auto"), time() - t0,
+    @printf("PROCS_SWEEP installed: %d workers for %d periods (at most %d periods a worker), collector=%s, right-sided merge=%s, threads lent up to %s, setup %.1f s (slowest worker %.1f s), worker memory %.0f MiB at most, shared %.1f MiB\n",
+            length(pids), T, maximum(count(==(p), owner) for p in pids), get(ENV, "FILTERDDP_PROCS_GC", "auto"),
+            get(ENV, "FILTERDDP_PAIRED_RIGHT", "0"), get(ENV, "FILTERDDP_PROCS_LEND", "1"), time() - t0,
             maximum(x.setup_s for x in info), maximum(x.rss_mib for x in info), T * len * 8 / 2^20)
     return nothing
 end

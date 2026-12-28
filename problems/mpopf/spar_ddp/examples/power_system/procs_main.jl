@@ -10,7 +10,9 @@ let T = parse(Int, ARGS[2])
     W = min(T, parse(Int, get(ENV, "FILTERDDP_PROCS_WORKERS", string(T))))
     t0 = time()
     addprocs(W; exeflags=`--startup-file=no --project=$(Base.active_project()) --threads=1`,
-             env=["OPENBLAS_NUM_THREADS" => "1", "JULIA_NUM_THREADS" => "1"])
+             # OPENBLAS_THREAD_TIMEOUT: threads lent to a merge (FILTERDDP_PROCS_LEND) stop
+             # spinning after 2^18 cycles, about 0.1 ms, instead of 30 ms into the next step.
+             env=["OPENBLAS_NUM_THREADS" => "1", "JULIA_NUM_THREADS" => "1", "OPENBLAS_THREAD_TIMEOUT" => "18"])
     println("PROCS workers started: ", W, " in ", round(time() - t0; digits=1), " s")
 end
 @everywhere begin
