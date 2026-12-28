@@ -113,6 +113,59 @@ Stopping early and repairing (tADMM's step) was considered and not pursued:
 DDP's objective enters the 0.1% band only a few iterations before its residual
 reaches 1e-5 (sf6937 `T=96`: 159 against 175 of 184; med3980: 122 against 127).
 
+## Why separate steps hurt large10k at `T=288` (December 28)
+
+In the November campaign large10k `T=288` went from 18 to 61 iterations. Pulling the
+multipliers back with the controls' backtracking (`FILTERDDP_SPLIT_STEP=2`, jobs
+31873997-8) did not cure it: 59 iterations, about 304 s. Matched runs, one repeat each,
+same code (4747e77a), data, start and worker setup (jobs 32329980-2, full warm-up):
+
+| multipliers' step | iterations | solve |
+|---|---|---|
+| 0: same as the controls | 18 | 129.5 s |
+| 1: their own | 61 | 314.6 s |
+| 3: their own, never longer than the controls' | 22 | 138.6 s |
+
+The paths part at the first step. The controls move 0.911 in all three; under option 1
+the multipliers move 0.990, and the dual residual becomes 39 instead of 1.5. A
+difference of 0.990 to 1 at the next step has the same effect (55 instead of 0.015; option 3
+also has it there). The barrier problem counts as solved when its error is below
+10 mu. The common step gets there at iteration 2 and lowers mu; option 1 stays at
+mu = 1, backtracks, and spends some 40 iterations returning. Final objectives:
+2710205.79 (option 0), 2710180.12 (1 and 3).
+
+Option 3 at `T=24` (309 PC): 22, 51, 94, 96 iterations on ieee123, med2522, med3980,
+sf6937, against 22, 52, 105, 118 with the common step and 25, 48, 86, 83 with option 1.
+
+Logs: `kamiak/steps_dec28/` (`compare_paths.py` prints the paths), `local_309/option3_T24/`.
+
+## OpenDSS with its own battery energies (December 28)
+
+`opendss_check.jl` solves each period as a separate power flow, with the storage
+elements off: it checks voltages, losses and import, not energy.
+`opendss_chronological.jl` sets the energies once and lets OpenDSS's batteries carry
+them; it is now part of the check after every run. Replay of all 22 saved November
+DDP dispatches (`kamiak/chrono_dec28/`, job 32330016):
+
+- lossless batteries, as they were optimized: all 22 pass (energies agree to 4e-7 kWh);
+- the decks' 95% each way: all 22 fail. Batteries reach their 30% reserve and stop
+  discharging; the cost is up to 0.6% higher, and med3980 and sf6937 have a few
+  bus-periods outside the voltage limits at the longer horizons.
+
+## Lossy batteries (December 28)
+
+`BATTERY_EFFICIENCY=0.95`, in the DDP driver and in the matched Ipopt model:
+
+    P_B = P_d - P_c,   w = P_d / eta - eta P_c,   B^t = B^(t-1) - dt w,   0 <= P_c, P_d <= P_B_R
+
+`w`, the power drawn from the storage, takes the place `P_B` had in the battery block,
+so the dynamics stay affine with the same matrices and the scan is unchanged. `P_B`,
+`P_c`, `P_d` and the two equations are eliminated with the battery's bus. Charging and
+discharging at once is allowed by the model and checked in every solution. With
+efficiency 1 (the default) nothing changes: ieee123 `T=24` repeats its 23 iteration lines.
+
+All timings above and in the November campaign are lossless.
+
 ## Files
 
 - `kamiak/job.sh`: large10k rounds vs chunked (jobs 31842814, failed at launch on
@@ -132,4 +185,5 @@ than elsewhere (1e-5 to 1e-4). Logs in `kamiak/results_31843080_med3980/` and
 
 ## Not done
 
-Two repeats per case for any reportable number; the paper.
+The step rule on the lossy problem at `T=288` (`~/kamiak_jobs/lossy_dec28`), then the lossy
+campaign (two repeats, DDP and Ipopt), then the paper's numbers.
