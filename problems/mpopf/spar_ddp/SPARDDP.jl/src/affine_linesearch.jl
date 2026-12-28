@@ -32,9 +32,19 @@ _split_step() = get(ENV, "FILTERDDP_SPLIT_STEP", "0") != "0"
 # while the primal step is cut short. With 1 they always do (Ipopt's choice),
 # and on large10k T=288 that left the dual infeasibility near 5e4 while the
 # line search cut every step to 1/16-1/32 for 45 iterations (61 against 18).
+# (Job 31873997: 2 did not cure it, 59 iterations. The paths part earlier, see 3.)
+# FILTERDDP_SPLIT_STEP=3: the multipliers never step further than the controls,
+# gamma_z = min(gamma_dual, gamma), and their limit still never shortens the
+# controls' step. With equal steps the linear part of the dual residual shrinks
+# by 1 - gamma; a longer multiplier step adds (gamma_z - gamma) dz to it. On
+# large10k T=288 that raised the dual infeasibility from 1.5 to 39 after the
+# first step, the barrier test (10 mu) failed at iteration 2 where the common
+# step passed it, and the solve stayed on the mu = 1 barrier problem.
 _split_scaled() = get(ENV, "FILTERDDP_SPLIT_STEP", "0") == "2"
+_split_capped() = get(ENV, "FILTERDDP_SPLIT_STEP", "0") == "3"
 function _multiplier_step(γdual::T, γmax::T, γ::T) where T
     isnan(γdual) && return γ
+    _split_capped() && return min(γdual, γ)
     _split_scaled() || return γdual
     return γmax > 0 ? γdual * min(one(T), γ / γmax) : γdual
 end

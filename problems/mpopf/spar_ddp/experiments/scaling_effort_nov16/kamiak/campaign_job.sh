@@ -8,6 +8,7 @@
 # substation,vupper,ell,psubs, shared load-flow start, full warm-up; original
 # primal residual logged for DDP; OpenDSS check after every solve.
 # Repeat 1 runs the arms in the given order, repeat 2 in reverse.
+# DDP_REPS=1 for a diagnostic of the iteration path (default 2, reportable runs).
 #   sbatch ... campaign_job.sh <system> "<T list>" "<arms: ddp ma57 ma97>"
 set -uo pipefail
 C=$SLURM_SUBMIT_DIR; cd "$C/repo" || exit 2
@@ -19,6 +20,7 @@ unset NO_COLOR FORCE_COLOR OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINI
 M="$C/jobs/${SLURM_JOB_ID}_$SYS"; mkdir -p "$M"
 { date -Is; hostname; julia --version; lscpu; scontrol show job "$SLURM_JOB_ID"; } > "$M/hardware.txt"
 grep -q '6438Y+' "$M/hardware.txt" || { echo "WRONG_NODE"; exit 2; }
+echo "DDP_SPLIT=${DDP_SPLIT:-1} DDP_REPS=${DDP_REPS:-2} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
 squeue -h -w "$SLURMD_NODENAME" -t RUNNING,COMPLETING,SUSPENDED -o '%i %u %C' > "$M/node_jobs.txt"
 P=problems/mpopf/spar_ddp; R=$P/results
 mkdir -p $R/network_filterddp $R/parallel_in_time/logs $R/opendss_check $R/kkt_ordering/captures/solutions
@@ -32,7 +34,7 @@ for T in $TS; do
   fi
   sha256sum "$D" >> "$M/inputs.sha256"
   W=$(( T < 63 ? T : 63 ))
-  for REP in 1 2; do
+  for REP in $(seq 1 ${DDP_REPS:-2}); do
     LIST=$ARMS; [ $REP = 2 ] && LIST=$REV
     for A in $LIST; do
       tag=camp_${SLURM_JOB_ID}_${A}_r$REP

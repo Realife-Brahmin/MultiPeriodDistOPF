@@ -597,13 +597,13 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
     # all periods of the pass, gc_max_s the longest it held one period.
     # start_s: the start of the pass on every worker (with FILTERDDP_PROCS_GC=pass
     # its one collection), start_max_s the slowest worker's.
-    @printf("FILTERDDP_PROCS_PASS iteration=%d barrier_iteration=%d stages=%d workers=%d rounds=%d combinations=%d start_s=%.6f step1_s=%.6f rounds_s=%.6f step3_s=%.6f total_s=%.6f start_max_s=%.6f pre_max_s=%.6f pre_sum_s=%.6f pair_max_s=%.6f pair_sum_s=%.6f post_max_s=%.6f post_sum_s=%.6f gc_sum_s=%.6f gc_max_s=%.6f objective=%.12e primal_inf=%.6e dual_inf=%.6e cs_inf=%.6e mu=%.6e\n",
+    @printf("FILTERDDP_PROCS_PASS iteration=%d barrier_iteration=%d stages=%d workers=%d rounds=%d combinations=%d start_s=%.6f step1_s=%.6f rounds_s=%.6f step3_s=%.6f total_s=%.6f start_max_s=%.6f pre_max_s=%.6f pre_sum_s=%.6f pair_max_s=%.6f pair_sum_s=%.6f post_max_s=%.6f post_sum_s=%.6f gc_sum_s=%.6f gc_max_s=%.6f objective=%.12e primal_inf=%.6e dual_inf=%.6e cs_inf=%.6e mu=%.6e barrier_err=%.6e\n",
             d.k, d.j, N, length(M.pids), rounds, merges, (t_0 - t_start) / 1e9, (t_1 - t_0) / 1e9, (t_2 - t_1) / 1e9, (t_3 - t_2) / 1e9,
             (time_ns() - t_start) / 1e9, maximum(r.el for r in r0), maximum(r.el for r in r1), sum(r.el for r in r1), pair_max, pair_sum,
             maximum(r.el for r in r3), sum(r.el for r in r3),
             sum(r.gc for r in r0) + sum(r.gc for r in r1) + pair_gc + sum(r.gc for r in r3),
             max(maximum(r.gc for r in r0), maximum(r.gc for r in r1), pair_gc_max, maximum(r.gc for r in r3)),
-            d.objective, d.primal_inf, d.dual_inf, d.cs_inf_0, μ)
+            d.objective, d.primal_inf, d.dual_inf, d.cs_inf_0, μ, max(d.dual_inf, d.cs_inf_μ, d.primal_inf))
     return true
 end
 
@@ -621,9 +621,9 @@ function procs_affine_directions(solver, ocp, d, τ::T) where T
     r = _pm_all((t, w) -> remotecall_fetch(pw_directions, w, t, xs[t], Float64(τ), split), M, N)
     γmax = T(minimum(x.γ for x in r))
     γdual = split ? T(minimum(x.γd for x in r)) : T(NaN)
-    @printf("FILTERDDP_PROCS_DIRECTIONS iteration=%d chain_s=%.6f directions_s=%.6f dir_max_s=%.6f dir_sum_s=%.6f gc_sum_s=%.6f gamma_max=%.6e\n",
+    @printf("FILTERDDP_PROCS_DIRECTIONS iteration=%d chain_s=%.6f directions_s=%.6f dir_max_s=%.6f dir_sum_s=%.6f gc_sum_s=%.6f gamma_max=%.6e gamma_dual=%.6e\n",
             d.k, (t1 - t0) / 1e9, (time_ns() - t1) / 1e9, maximum(x.el for x in r), sum(x.el for x in r),
-            sum(x.gc for x in r), γmax)
+            sum(x.gc for x in r), γmax, γdual)
     E = Vector{Vector{T}}()
     return SPARDDP.AffineDirections{T}(E, E, E, E, E, γmax, γdual)
 end
@@ -651,8 +651,8 @@ function procs_affine_rollout!(solver, ocp, d, dir, γ::T) where T
         d.barrier_lagrangian_next -= μ * r[t].logu
         d.barrier_lagrangian_next += r[t].lv
     end
-    @printf("FILTERDDP_PROCS_TRIAL iteration=%d gamma=%.6e wall_s=%.6f trial_max_s=%.6f trial_sum_s=%.6f gc_sum_s=%.6f rejected=%d\n",
-            d.k, γ, (time_ns() - t0) / 1e9, maximum(x.el for x in r), sum(x.el for x in r), sum(x.gc for x in r), bad)
+    @printf("FILTERDDP_PROCS_TRIAL iteration=%d gamma=%.6e wall_s=%.6f trial_max_s=%.6f trial_sum_s=%.6f gc_sum_s=%.6f rejected=%d gamma_z=%.6e\n",
+            d.k, γ, (time_ns() - t0) / 1e9, maximum(x.el for x in r), sum(x.el for x in r), sum(x.gc for x in r), bad, γz)
     return true
 end
 
