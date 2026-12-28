@@ -52,7 +52,7 @@ haskey(ENV, "REDUCED_CB") && (data[:C_B] = battery_cb(system, ENV["REDUCED_CB"])
 gammaT = terminal_soc_soft() ? gamma_terminal(system) : 0.0
 sol = deserialize(solfile)
 u = sol[:u]
-idx, nu = control_layout(data)
+idx, nu = control_layout(data; eta=get(sol, :eta_charge, 1.0))
 (length(u) == T && length(u[1]) == nu) || error("solution does not match $(system) T=$T")
 
 buses, lines, bset, dset = data[:Nset], data[:Lset], data[:Bset], data[:Dset]
@@ -169,7 +169,7 @@ battery = sum(data[:C_B] * pbase^2 * dt * sum(u[t][k]^2 for k in idx.pb) for t i
 terminal = 0.0
 if gammaT > 0
     for (b, j) in enumerate(bset)
-        energy = data[:B0_pu][j] - dt * sum(u[t][idx.pb[b]] for t in 1:T)
+        energy = data[:B0_pu][j] - dt * sum(u[t][idx.drain[b]] for t in 1:T)
         global terminal += gammaT * (energy - data[:B0_pu][j])^2
     end
 end

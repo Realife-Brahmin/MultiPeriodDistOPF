@@ -104,6 +104,15 @@ end
 @variable(model, P_B[Bset, Tset])
 @variable(model, B[Bset, Tset])
 @variable(model, q_D[Dset, Tset])
+# Battery losses, the DDP driver's model (control_layout.jl): charging and
+# discharging powers, the net power P_B = P_d - P_c, and the energy they move.
+eta = battery_efficiency()
+lossy = eta < 1
+if lossy
+    @variable(model, 0 <= P_c[j in Bset, Tset] <= data[:P_B_R_pu][j])
+    @variable(model, 0 <= P_d[j in Bset, Tset] <= data[:P_B_R_pu][j])
+end
+println("BATTERY_EFFICIENCY ", eta, " each way")
 
 # Soft terminal SOC, same switch and same per-system gamma as the FilterDDP
 # driver (terminal_soc_penalty.jl). B[j,t] is the energy at the END of period t,
@@ -154,11 +163,17 @@ for t in Tset
         set_upper_bound(q_D[j,t], qmax)
     end
     for j in Bset
-        set_lower_bound(P_B[j,t], -data[:P_B_R_pu][j])
-        set_upper_bound(P_B[j,t], data[:P_B_R_pu][j])
+        if !lossy                   # P_B = P_d - P_c is within the rating by itself
+            set_lower_bound(P_B[j,t], -data[:P_B_R_pu][j])
+            set_upper_bound(P_B[j,t], data[:P_B_R_pu][j])
+        end
         set_lower_bound(B[j,t], data[:soc_min][j] * data[:B_R_pu][j])
         set_upper_bound(B[j,t], data[:soc_max][j] * data[:B_R_pu][j])
-        if t == 1
+        if lossy
+            before = t == 1 ? data[:B0_pu][j] : B[j,t-1]
+            @constraint(model, P_B[j,t] == P_d[j,t] - P_c[j,t])
+            @constraint(model, B[j,t] == before + dt*(eta*P_c[j,t] - P_d[j,t]/eta))
+        elseif t == 1
             @constraint(model, B[j,t] == data[:B0_pu][j] - dt*P_B[j,t])
         else
             @constraint(model, B[j,t] == B[j,t-1] - dt*P_B[j,t])
@@ -216,6 +231,10 @@ if get(ENV, "IPOPT_LOADFLOW_START", "0") != "0"
         end
         set_start_value(P_Subs[t], ps0); set_start_value(Q_Subs[t], qs0)
         for j in Bset; set_start_value(P_B[j,t], 0.0); set_start_value(B[j,t], data[:B0_pu][j]); end
+        lossy && for j in Bset
+            s = battery_start(data[:P_B_R_pu][j], eta)
+            set_start_value(P_c[j,t], s.pc); set_start_value(P_d[j,t], s.pd); set_start_value(P_B[j,t], s.pd - s.pc)
+        end
         for j in Dset; set_start_value(q_D[j,t], 0.0); end
     end
     println("IPOPT_LOADFLOW_START applied")
@@ -307,14 +326,20 @@ if haskey(ENV, "IPOPT_SAVE_DISPATCH") && has_values(model)
             ut[lay.P[k]] = value(P[e,t]); ut[lay.Q[k]] = value(Q[e,t]); ut[lay.ell[k]] = value(ell[e,t])
         end
         for (k, j) in enumerate(Nset); ut[lay.v[k]] = value(v[j,t]); end
-        for (k, j) in enumerate(Bset); ut[lay.pb[k]] = value(P_B[j,t]); end
+        for (k, j) in enumerate(Bset)
+            ut[lay.pb[k]] = value(P_B[j,t])
+            if lossy
+                ut[lay.pc[k]] = value(P_c[j,t]); ut[lay.pd[k]] = value(P_d[j,t])
+                ut[lay.drain[k]] = value(P_d[j,t])/eta - eta*value(P_c[j,t])
+            end
+        end
         for (k, j) in enumerate(Dset)
             qmax = sqrt(max(0.0, data[:S_D_R][j]^2 - data[:p_D_pu][j,t]^2))
             ut[lay.qnorm[k]] = qmax > 0 ? value(q_D[j,t]) / qmax : 0.0
         end
     end
     serialize(ENV["IPOPT_SAVE_DISPATCH"], Dict(:system => system, :T => T, :status => string(status),
-        :iterations => iters, :objective => obj, :u => u_save))
+        :iterations => iters, :objective => obj, :u => u_save, :eta_charge => eta, :eta_discharge => eta))
     println("saved_dispatch=", ENV["IPOPT_SAVE_DISPATCH"])
 end
 
@@ -336,4 +361,10 @@ if has_values(model)
     @printf("%s_BATTERY at_power_limit=%.3f mean_utilization=%.3f energy_window_used=%.3f throughput_pu_h=%.6e energy_term=%.6e cb_term=%.6e terminal_term=%.6e\n",
             result_tag, count(>=(0.99), util) / length(util), sum(util) / length(util),
             sum(window) / length(window), sum(abs.(pb)) * dt, energy_term, cb_term, term_term)
+    if lossy
+        both = [min(value(P_c[j,t]), value(P_d[j,t])) for j in Bset, t in Tset]
+        lost = dt * pbase * sum(value(P_d[j,t])*(1/eta - 1) + value(P_c[j,t])*(1 - eta) for j in Bset, t in Tset)
+        @printf("BATTERY_LOSSES eta=%.4g lost_kwh=%.4f charge_and_discharge_max_kw=%.3e battery_periods=%d of %d\n",
+                eta, lost, maximum(both) * pbase, count(both .> 1e-3 .* [data[:P_B_R_pu][j] for j in Bset]), length(both))
+    end
 end

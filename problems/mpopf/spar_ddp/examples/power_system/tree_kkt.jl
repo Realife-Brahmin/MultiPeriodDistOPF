@@ -63,7 +63,15 @@ function tree_kkt_layout(data, idx, nu::Int, K::SparseMatrixCSC)
     for (d, j) in enumerate(data[:Dset])
         push!(own[buspos[j]], idx.qnorm[d])
     end
-    E = vcat(collect(idx.pb), [nu + 2N + 2L + 1 + b for b in 1:nB])
+    # Lossy batteries (control_layout.jl): the kept power is the one drawn from the
+    # storage, and the battery's net, charging and discharging powers and its two
+    # rows are ordinary unknowns of its bus. The kept block keeps its size.
+    for (k, j) in enumerate(data[:Bset])
+        isempty(idx.pc) && break
+        append!(own[buspos[j]], [idx.pb[k], idx.pc[k], idx.pd[k],
+                                 nu + 2N + 2L + 1 + nB + k, nu + 2N + 2L + 1 + 2nB + k])
+    end
+    E = vcat(collect(idx.drain), [nu + 2N + 2L + 1 + b for b in 1:nB])
     iso = collect(idx.energy_slack)
 
     owner = zeros(Int, n)

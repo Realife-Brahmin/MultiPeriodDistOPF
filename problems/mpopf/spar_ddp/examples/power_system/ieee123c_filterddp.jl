@@ -155,7 +155,9 @@ function typed_equations(data, idx, t, qmax, buspos, linepos, batpos, derpos)
     vref = 1.05^2
     emin = Float64[data[:soc_min][j] * data[:B_R_pu][j] for j in batteries]
     P, Q, ell, soc, pb, es = idx.P, idx.Q, idx.ell, idx.soc_slack, idx.pb, idx.energy_slack
-    nc = 2length(buses) + 2nl + 1 + nx
+    drain, pc, pd = idx.drain, idx.pc, idx.pd
+    eta = battery_efficiency()
+    nc = 2length(buses) + 2nl + 1 + nx + 2length(pc)
     return function (x, u)
         c = Vector{Float64}(undef, nc)
         @inbounds begin
@@ -194,7 +196,15 @@ function typed_equations(data, idx, t, qmax, buspos, linepos, batpos, derpos)
             c[row] = u[vroot] - vref
             for b in 1:nx
                 row += 1
-                c[row] = x[b] - dt*u[pb[b]] - emin[b] - u[es[b]]
+                c[row] = x[b] - dt*u[drain[b]] - emin[b] - u[es[b]]
+            end
+            for b in eachindex(pc)                 # lossy batteries only (control_layout.jl)
+                row += 1
+                c[row] = u[pb[b]] - u[pd[b]] + u[pc[b]]
+            end
+            for b in eachindex(pc)
+                row += 1
+                c[row] = u[drain[b]] - u[pd[b]]/eta + eta*u[pc[b]]
             end
         end
         c
@@ -217,7 +227,9 @@ function build_model(data; gamma=0.0, stages=nothing)
 
     dt = data[:delta_t_h]
     pbase = data[:kVA_B]
-    dyn = analytic_dynamics(nx, nu, idx.pb, dt)
+    dyn = analytic_dynamics(nx, nu, idx.drain, dt)
+    eta = battery_efficiency()
+    lossy = !isempty(idx.pc)
 
     lower = fill(-Inf, nu); upper = fill(Inf, nu)
     lower[idx.ps] = 0.0
@@ -227,8 +239,13 @@ function build_model(data; gamma=0.0, stages=nothing)
     end
     lower[idx.ell] .= 0.0
     for (k,j) in enumerate(batteries)
-        lower[idx.pb[k]] = -data[:P_B_R_pu][j]
-        upper[idx.pb[k]] =  data[:P_B_R_pu][j]
+        if lossy                    # P_B = P_d - P_c is then within the rating by itself
+            lower[idx.pc[k]] = 0.0; upper[idx.pc[k]] = data[:P_B_R_pu][j]
+            lower[idx.pd[k]] = 0.0; upper[idx.pd[k]] = data[:P_B_R_pu][j]
+        else
+            lower[idx.pb[k]] = -data[:P_B_R_pu][j]
+            upper[idx.pb[k]] =  data[:P_B_R_pu][j]
+        end
         width = (data[:soc_max][j] - data[:soc_min][j]) * data[:B_R_pu][j]
         lower[idx.energy_slack[k]] = 0.0
         upper[idx.energy_slack[k]] = width
@@ -325,17 +342,24 @@ function build_model(data; gamma=0.0, stages=nothing)
                          u[idx.v[buspos[i]]]*u[idx.ell[e]] + u[idx.soc_slack[e]])
             end
             push!(c, u[idx.v[buspos[root]]] - 1.05^2)
-            # Bound the post-action energy x - dt*P_B with a box slack.
+            # Bound the post-action energy x - dt*w with a box slack (w = P_B if lossless).
             for (b,j) in enumerate(batteries)
                 emin = data[:soc_min][j] * data[:B_R_pu][j]
-                push!(c, x[b] - dt*u[idx.pb[b]] - emin - u[idx.energy_slack[b]])
+                push!(c, x[b] - dt*u[idx.drain[b]] - emin - u[idx.energy_slack[b]])
+            end
+            # Lossy batteries: net power, and power drawn from the storage.
+            for b in eachindex(idx.pc)
+                push!(c, u[idx.pb[b]] - u[idx.pd[b]] + u[idx.pc[b]])
+            end
+            for b in eachindex(idx.pc)
+                push!(c, u[idx.drain[b]] - u[idx.pd[b]]/eta + eta*u[idx.pc[b]])
             end
             c
         end
         equations = get(ENV, "FILTERDDP_TYPED_EQUATIONS", "0") != "0" ?
             typed_equations(data, idx, t, qmax, buspos, linepos, batpos, derpos) :
             untyped_equations
-        nc = 2length(buses) + 2length(lines) + 1 + nx
+        nc = 2length(buses) + 2length(lines) + 1 + nx + 2length(idx.pc)
         cx = function (x,u)
             J = spzeros(nc, nx)
             first_energy = 2length(buses) + 2length(lines) + 2
@@ -403,8 +427,16 @@ function build_model(data; gamma=0.0, stages=nothing)
             J[row, idx.v[buspos[root]]] = 1.0
             for b in 1:nx
                 row += 1
-                J[row, idx.pb[b]] = -dt
+                J[row, idx.drain[b]] = -dt
                 J[row, idx.energy_slack[b]] = -1.0
+            end
+            for b in eachindex(idx.pc)
+                row += 1
+                J[row, idx.pb[b]] = 1.0; J[row, idx.pd[b]] = -1.0; J[row, idx.pc[b]] = 1.0
+            end
+            for b in eachindex(idx.pc)
+                row += 1
+                J[row, idx.drain[b]] = 1.0; J[row, idx.pd[b]] = -1/eta; J[row, idx.pc[b]] = eta
             end
         end
         cu = let J = cu_J
@@ -481,7 +513,7 @@ function build_model(data; gamma=0.0, stages=nothing)
     # FilterDDP has a control at its final stage; use that stage's ordinary cost,
     # plus the soft terminal SOC penalty when gamma > 0 (terminal_soc_penalty.jl).
     term = gamma > 0 ?
-        soft_terminal_objective(stage_objs[end], nx, nu, idx.pb, dt,
+        soft_terminal_objective(stage_objs[end], nx, nu, idx.drain, dt,
             Float64[data[:B0_pu][j] for j in batteries], gamma) :
         stage_objs[end]
     ocp = build_ocp(Nstage, stage_objs[1], term, dyn, stage_cons[1], limits;
@@ -508,6 +540,7 @@ function install_original_primal_hook(data, idx)
             w = c[2N+2L+1+b] + u[idx.energy_slack[b]]
             v = max(v, -w, w - width[b])
         end
+        @inbounds for i in 1:2length(idx.pc); v = max(v, abs(c[2N+2L+1+length(bats)+i])); end   # lossy batteries
         if audit_screened
             @inbounds for (k, j) in enumerate(data[:Nset])
                 v = max(v, data[:Vminpu][j]^2 - u[idx.v[k]],
@@ -538,7 +571,9 @@ if haskey(ENV, "REDUCED_CB")
 end
 idx, nu = control_layout(data)
 nx = length(data[:Bset])
-nc = 2length(data[:Nset]) + 2length(data[:Lset]) + 1 + nx
+nc = 2length(data[:Nset]) + 2length(data[:Lset]) + 1 + nx + 2length(idx.pc)
+eta = battery_efficiency()
+@printf("BATTERY_EFFICIENCY %.4g each way\n", eta)
 
 @printf("%s T=%d: nx=%d, nu=%d, nc=%d, dense nu^2=%d, reduced=%d\n",
         system, T, nx, nu, nc, nu^2, nu-nc)
@@ -584,6 +619,10 @@ u0[idx.soc_slack] .= 1e-3
 for (b,j) in enumerate(data[:Bset])
     emin = data[:soc_min][j] * data[:B_R_pu][j]
     u0[idx.energy_slack[b]] = x0[b] - emin
+    if eta < 1
+        s = battery_start(data[:P_B_R_pu][j], eta)
+        u0[idx.pc[b]] = s.pc; u0[idx.pd[b]] = s.pd; u0[idx.pb[b]] = s.pd - s.pc      # and w = 0
+    end
 end
 ubar = [copy(u0) for _ in 1:T]
 if get(ENV, "FILTERDDP_LOADFLOW_START", "0") != "0"
@@ -653,6 +692,7 @@ if get(ENV, "FILTERDDP_SKIP_SOLUTION_WRITE", "0") != "1"
     # Tag the filename when C_B is overridden: the stored references are at the
     # exported C_B and must not be silently replaced by a different problem.
     cbtag = haskey(ENV, "REDUCED_CB") ? "_CB$(ENV["REDUCED_CB"])" : ""
+    haskey(ENV, "BATTERY_EFFICIENCY") && (cbtag *= "_eta$(ENV["BATTERY_EFFICIENCY"])")
     solutionfile = joinpath(REPO, "problems", "mpopf", "spar_ddp", "results", "network_filterddp",
                             "filterddp_solution_$(system)_T$(T)$(ptag)$(cbtag).jls")
     serialize(solutionfile, Dict(
@@ -662,6 +702,8 @@ if get(ENV, "FILTERDDP_SKIP_SOLUTION_WRITE", "0") != "1"
         :iterations => solver.data.k,
         :x => xddp,
         :u => uddp,
+        :eta_charge => eta,
+        :eta_discharge => eta,
     ))
     println("saved_solution=$solutionfile")
 else
@@ -677,11 +719,17 @@ for t in 1:T
 end
 if gammaT > 0
     for (b,j) in enumerate(data[:Bset])
-        BT = xddp[T][b] - data[:delta_t_h]*uddp[T][idx.pb[b]]
+        BT = xddp[T][b] - data[:delta_t_h]*uddp[T][idx.drain[b]]
         Jddp += gammaT*(BT - data[:B0_pu][j])^2
     end
 end
 @printf("FilterDDP objective=%.12f max_equality_residual=%.3e\n", Jddp, max_eq)
+if eta < 1
+    both = battery_overlap(data, idx, uddp)
+    lost = data[:delta_t_h]*data[:kVA_B]*sum(sum(uddp[t][idx.drain]) - sum(uddp[t][idx.pb]) for t in 1:T)
+    @printf("BATTERY_LOSSES eta=%.4g lost_kwh=%.4f charge_and_discharge_max_kw=%.3e battery_periods=%d of %d\n",
+            eta, lost, both.worst*data[:kVA_B], both.count, nx*T)
+end
 # Every screened quantity against its ORIGINAL limits, whether or not the limit
 # was in the solve (FILTERDDP_SCREEN): the after-the-fact certificate that a
 # dropped limit did not matter.
@@ -716,7 +764,7 @@ if isfile(reffile)
         end
         for (b,j) in enumerate(data[:Bset])
             maxdiff[:P_B] = max(maxdiff[:P_B], abs(uddp[t][idx.pb[b]] - ref[:P_B][j,t]))
-            Bpost = xddp[t][b] - data[:delta_t_h]*uddp[t][idx.pb[b]]
+            Bpost = xddp[t][b] - data[:delta_t_h]*uddp[t][idx.drain[b]]
             maxdiff[:B] = max(maxdiff[:B], abs(Bpost - ref[:B][j,t]))
         end
         for (d,j) in enumerate(data[:Dset])
