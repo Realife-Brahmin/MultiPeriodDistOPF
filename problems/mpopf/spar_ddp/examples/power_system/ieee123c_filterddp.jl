@@ -371,74 +371,79 @@ function build_model(data; gamma=0.0, stages=nothing)
         # The constraint Jacobian has a fixed sparsity pattern. Build its
         # constant entries once per stage and update only the four
         # iterate-dependent SOC entries per line on each callback.
-        cu_J = spzeros(nc, nu)
-        let J = cu_J
+        # Entries are collected first and assembled once: inserting them one by one
+        # into a CSC matrix took 3 s a stage on large10k (14 minutes at T = 288).
+        rowsJ = Int[]; colsJ = Int[]; valsJ = Float64[]
+        entry(i, j, v) = v == 0 || (push!(rowsJ, i); push!(colsJ, j); push!(valsJ, v))
+        let
             row = 1
-            J[row, idx.ps] = 1.0
+            entry(row, idx.ps, 1.0)
             for e in data[:L1set]
-                J[row, idx.P[linepos[e]]] -= 1.0
+                entry(row, idx.P[linepos[e]], -1.0)
             end
             for j in nonroot
                 row += 1
                 incoming_line = (data[:parent][j],j)
-                J[row, idx.P[linepos[incoming_line]]] -= 1.0
-                J[row, idx.ell[linepos[incoming_line]]] += data[:rdict_pu][incoming_line]
+                entry(row, idx.P[linepos[incoming_line]], -1.0)
+                entry(row, idx.ell[linepos[incoming_line]], data[:rdict_pu][incoming_line])
                 for k in data[:children][j]
-                    J[row, idx.P[linepos[(j,k)]]] += 1.0
+                    entry(row, idx.P[linepos[(j,k)]], 1.0)
                 end
-                j in batteries && (J[row, idx.pb[batpos[j]]] -= 1.0)
+                j in batteries && entry(row, idx.pb[batpos[j]], -1.0)
             end
             row += 1
-            J[row, idx.qs] = 1.0
+            entry(row, idx.qs, 1.0)
             for e in data[:L1set]
-                J[row, idx.Q[linepos[e]]] -= 1.0
+                entry(row, idx.Q[linepos[e]], -1.0)
             end
             for j in nonroot
                 row += 1
                 incoming_line = (data[:parent][j],j)
-                J[row, idx.Q[linepos[incoming_line]]] -= 1.0
-                J[row, idx.ell[linepos[incoming_line]]] += data[:xdict_pu][incoming_line]
+                entry(row, idx.Q[linepos[incoming_line]], -1.0)
+                entry(row, idx.ell[linepos[incoming_line]], data[:xdict_pu][incoming_line])
                 for k in data[:children][j]
-                    J[row, idx.Q[linepos[(j,k)]]] += 1.0
+                    entry(row, idx.Q[linepos[(j,k)]], 1.0)
                 end
-                j in ders && (J[row, idx.qnorm[derpos[j]]] -= qmax[j])
-                haskey(get(data, :qC_pu, Dict{Int,Float64}()), j) && (J[row, idx.v[buspos[j]]] -= data[:qC_pu][j])
+                j in ders && (entry(row, idx.qnorm[derpos[j]], -qmax[j]))
+                haskey(get(data, :qC_pu, Dict{Int,Float64}()), j) && (entry(row, idx.v[buspos[j]], -data[:qC_pu][j]))
             end
             for (e,(i,j)) in enumerate(lines)
                 row += 1
                 r, z = data[:rdict_pu][(i,j)], data[:xdict_pu][(i,j)]
-                J[row, idx.v[buspos[j]]] = 1.0
-                J[row, idx.v[buspos[i]]] = -1.0
-                J[row, idx.P[e]] = 2r
-                J[row, idx.Q[e]] = 2z
-                J[row, idx.ell[e]] = -(r^2+z^2)
+                entry(row, idx.v[buspos[j]], 1.0)
+                entry(row, idx.v[buspos[i]], -1.0)
+                entry(row, idx.P[e], 2r)
+                entry(row, idx.Q[e], 2z)
+                entry(row, idx.ell[e], -(r^2+z^2))
             end
             for (e,(i,_)) in enumerate(lines)
                 row += 1
                 # Nonzero placeholders retain these positions in the CSC
                 # structure until the first value update.
-                J[row, idx.P[e]] = 1.0
-                J[row, idx.Q[e]] = 1.0
-                J[row, idx.v[buspos[i]]] = 1.0
-                J[row, idx.ell[e]] = 1.0
-                J[row, idx.soc_slack[e]] = 1.0
+                entry(row, idx.P[e], 1.0)
+                entry(row, idx.Q[e], 1.0)
+                entry(row, idx.v[buspos[i]], 1.0)
+                entry(row, idx.ell[e], 1.0)
+                entry(row, idx.soc_slack[e], 1.0)
             end
             row += 1
-            J[row, idx.v[buspos[root]]] = 1.0
+            entry(row, idx.v[buspos[root]], 1.0)
             for b in 1:nx
                 row += 1
-                J[row, idx.drain[b]] = -dt
-                J[row, idx.energy_slack[b]] = -1.0
+                entry(row, idx.drain[b], -dt)
+                entry(row, idx.energy_slack[b], -1.0)
             end
             for b in eachindex(idx.pc)
                 row += 1
-                J[row, idx.pb[b]] = 1.0; J[row, idx.pd[b]] = -1.0; J[row, idx.pc[b]] = 1.0
+                entry(row, idx.pb[b], 1.0); entry(row, idx.pd[b], -1.0); entry(row, idx.pc[b], 1.0)
             end
             for b in eachindex(idx.pc)
                 row += 1
-                J[row, idx.drain[b]] = 1.0; J[row, idx.pd[b]] = -1/eta; J[row, idx.pc[b]] = eta
+                entry(row, idx.drain[b], 1.0); entry(row, idx.pd[b], -1/eta); entry(row, idx.pc[b], eta)
             end
         end
+        cu_J = sparse(rowsJ, colsJ, valsJ, nc, nu)
+        length(valsJ) == nnz(cu_J) || error("stage Jacobian: an entry was written twice")
         cu = let J = cu_J
             function (x,u)
                 row = 2length(buses) + length(lines)
