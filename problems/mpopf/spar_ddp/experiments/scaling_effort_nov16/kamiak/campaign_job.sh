@@ -8,6 +8,9 @@
 # substation,vupper,ell,psubs, shared load-flow start, full warm-up; original
 # primal residual logged for DDP; OpenDSS check after every solve.
 # Repeat 1 runs the arms in the given order, repeat 2 in reverse.
+# Batteries lose energy, BATTERY_EFFICIENCY each way (default 0.95, the decks' value;
+# 1.0 gives the lossless model of the campaigns up to November). The check after
+# each solve includes the replay with OpenDSS's own batteries carrying the energy.
 # DDP_REPS=1 for a diagnostic of the iteration path (default 2, reportable runs).
 #   sbatch ... campaign_job.sh <system> "<T list>" "<arms: ddp ma57 ma97>"
 set -uo pipefail
@@ -20,11 +23,12 @@ unset NO_COLOR FORCE_COLOR OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINI
 M="$C/jobs/${SLURM_JOB_ID}_$SYS"; mkdir -p "$M"
 { date -Is; hostname; julia --version; lscpu; scontrol show job "$SLURM_JOB_ID"; } > "$M/hardware.txt"
 grep -q '6438Y+' "$M/hardware.txt" || { echo "WRONG_NODE"; exit 2; }
-echo "DDP_SPLIT=${DDP_SPLIT:-1} DDP_REPS=${DDP_REPS:-2} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
+echo "DDP_SPLIT=${DDP_SPLIT:-1} DDP_REPS=${DDP_REPS:-2} BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
 squeue -h -w "$SLURMD_NODENAME" -t RUNNING,COMPLETING,SUSPENDED -o '%i %u %C' > "$M/node_jobs.txt"
 P=problems/mpopf/spar_ddp; R=$P/results
 mkdir -p $R/network_filterddp $R/parallel_in_time/logs $R/opendss_check $R/kkt_ordering/captures/solutions
 export REDUCED_PROFILE=periodic REDUCED_CB=system TERMINAL_SOC_SOFT=1
+export BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95}
 TOL=1e-5; [ "$SYS" = ieee123C_1ph ] && TOL=1e-6
 REV=$(echo $ARMS | tr ' ' '\n' | tac | tr '\n' ' ')
 for T in $TS; do
@@ -57,7 +61,7 @@ for T in $TS; do
         RES="$(grep -oE 'status=[A-Z_]+ iterations=[0-9]+ objective=[-0-9.eE+]+ solve_time_s=[0-9.]+' "$L" | head -1)"
       fi
       cp "$L" "$M/" 2>/dev/null; cp "$O" "$M/" 2>/dev/null
-      echo "END T=$T arm=$A repeat=$REP wall=$(( $(date +%s) - t0 ))s | $RES | $(grep -oE 'below limit: [0-9]+ of [0-9]+|above limit: [0-9]+' "$O" 2>/dev/null | tr '\n' ' ')" >> "$M/summary.txt"
+      echo "END T=$T arm=$A repeat=$REP wall=$(( $(date +%s) - t0 ))s | $RES | $(grep -oE 'charge_and_discharge_max_kw=[0-9.e+-]+ battery_periods=[0-9]+' "$L") | $(grep -oE 'below limit: [0-9]+ of [0-9]+|above limit: [0-9]+|execution=[a-zA-Z]+' "$O" 2>/dev/null | tr '\n' ' ')" >> "$M/summary.txt"
     done
   done
 done
