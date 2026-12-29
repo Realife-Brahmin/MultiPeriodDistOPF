@@ -2,10 +2,27 @@
 # This backend uses UMFPACK on the network submatrix and constructs the same
 # retained/halved battery system. It does NOT disable the temporal scan or
 # form a dense inverse. Only the exact-curvature, half-block path is supported.
+#
+# Until 2026-12-29 it was slower than it had to be: it also solved for the energy rows,
+# which do not touch the network (half of the columns, all zero), one column at a time,
+# with a new ordering and new storage every pass. FILTERDDP_SPARSE_SCHUR=plain keeps
+# that version; the October numbers were measured with it.
+_sparse_schur_plain() = get(ENV, "FILTERDDP_SPARSE_SCHUR", "blocked") == "plain"
+# A stage's K is one object for the whole solve, so its last factor lends its ordering.
+const _SPARSE_NETWORK_FACTORS = IdDict{Any,Any}()
+
 function sparse_network_kkt_factor(lay, K)
     _half_block() && _lean_exact() || error("umfpack network ablation needs HALF_BLOCK=1 and LEAN_EXACT=1")
     network = sort!(reduce(vcat, lay.own))
-    return SparseNetworkKKTFactor(lu(K[network, network]), network, ones(1, 1))
+    A = K[network, network]
+    if _sparse_schur_plain()
+        F = lu(A)
+    else
+        F = get(_SPARSE_NETWORK_FACTORS, K, nothing)
+        F = isnothing(F) ? lu(A) : lu!(F, A)
+        _SPARSE_NETWORK_FACTORS[K] = F
+    end
+    return SparseNetworkKKTFactor(F, network, ones(1, 1))
 end
 
 function sparse_network_solve!(x, fac::SparseNetworkKKTFactor, b)
@@ -25,10 +42,30 @@ function _tree_kkt_prepare(lay, stat::TreeKKTStatic, fac::SparseNetworkKKTFactor
     width = parse(Int, get(ENV, "FILTERDDP_SPARSE_SCHUR_BATCH", "16"))
     width > 0 || error("FILTERDDP_SPARSE_SCHUR_BATCH must be positive")
     # At most length(F) x width dense response entries at once. Never N^-1.
-    for first in 1:width:length(E)
-        cols = first:min(first + width - 1, length(E))
-        response = fac.factor \ Matrix(K[F, E[cols]])
-        @views S[:, cols] .-= KEF * response
+    if _sparse_schur_plain()
+        for first in 1:width:length(E)
+            cols = first:min(first + width - 1, length(E))
+            response = fac.factor \ Matrix(K[F, E[cols]])
+            @views S[:, cols] .-= KEF * response
+        end
+    else
+        KFE = K[F, E]
+        coupled = [c for c in 1:length(E) if !isempty(nzrange(KFE, c))]
+        L, U, p, q, Rs = fac.factor.L, fac.factor.U, fac.factor.p, fac.factor.q, fac.factor.Rs
+        w = min(width, length(coupled))
+        work = Matrix{Float64}(undef, w, length(F)); response = zeros(length(F), w)
+        for first in 1:width:length(coupled)
+            cols = coupled[first:min(first + width - 1, length(coupled))]
+            fill!(response, 0.0)
+            for (r, c) in enumerate(cols), k in nzrange(KFE, c)
+                response[rowvals(KFE)[k], r] = nonzeros(KFE)[k]
+            end
+            SPARDDP._solve_column_block!(response, work, 1:length(cols), L, U, p, q, Rs)
+            for (r, c) in enumerate(cols), i in 1:length(F)      # S[:, c] -= KEF * response[:, r]
+                x = response[i, r]
+                for k in nzrange(KEF, i); S[rowvals(KEF)[k], c] -= nonzeros(KEF)[k] * x; end
+            end
+        end
     end
     # The same independent energy auxiliaries as on the tree path.
     if !isempty(lay.iso)

@@ -17,6 +17,8 @@
 # sets both and an arm "ddp-s<k>" the step rule, to compare them on one node.
 # An arm with "-mkl" (ddp-mkl, ma57-mkl, ma97-mkl) does its dense matrix work with Intel MKL
 # instead of OpenBLAS: DDP through FILTERDDP_BLAS_LIB, the HSL solvers by preloading it.
+# An arm "ddp-umf" or "ddp-umf-mkl" eliminates the network with UMFPACK instead of the feeder
+# tree (sparse_network_ablation.jl); its solutions are then compared with those of ddp-mkl.
 # Start, both solvers: power flow with the batteries at BATTERY_START (0.45) of their
 # rating both ways, net storage power zero. DDP_START (3): its starting prices and
 # battery-bound multipliers (price_start.jl); Ipopt estimates its own.
@@ -61,7 +63,8 @@ for T in $TS; do
       echo "BEGIN T=$T arm=$A repeat=$REP $(date -Is)" >> "$M/summary.txt"; t0=$(date +%s)
       if [ "${A%%-*}" = ddp ]; then
         RIGHT=${DDP_RIGHT:-1}; LEND=${DDP_LEND:-8}; SPLIT=${DDP_SPLIT:-3}
-        BL=(); [ "$A" = ddp-mkl ] && BL=(FILTERDDP_BLAS_LIB=$MKL/libmkl_rt.so MKL_THREADING_LAYER=INTEL LD_LIBRARY_PATH=$MKL:$IOMP:${LD_LIBRARY_PATH:-})
+        BL=(); [ "$A" != "${A%-mkl}" ] && BL=(FILTERDDP_BLAS_LIB=$MKL/libmkl_rt.so MKL_THREADING_LAYER=INTEL LD_LIBRARY_PATH=$MKL:$IOMP:${LD_LIBRARY_PATH:-})
+        case $A in ddp-umf*) BL+=(FILTERDDP_NETWORK_BACKEND=umfpack);; esac
         case $A in ddp-r?l*) RIGHT=${A#ddp-r}; RIGHT=${RIGHT%%l*}; LEND=${A##*l};; ddp-s?) SPLIT=${A#ddp-s};; esac
         FILTERDDP_PAIRED_RIGHT=$RIGHT FILTERDDP_PROCS_LEND=$LEND FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
         FILTERDDP_SPLIT_STEP=$SPLIT FILTERDDP_PRICE_START=${DDP_START:-3} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
@@ -85,4 +88,13 @@ for T in $TS; do
     done
   done
 done
+# tree against UMFPACK: same convergence, objective and trajectory
+SD=$R/kkt_ordering/captures/solutions
+for T in $TS; do for REP in $(seq 1 ${DDP_REPS:-2}); do for A in $ARMS; do
+  case $A in ddp-umf*) ;; *) continue;; esac
+  a=${SYS}_T${T}_paired_camp_${SLURM_JOB_ID}_ddp-mkl_r$REP; b=${SYS}_T${T}_paired_camp_${SLURM_JOB_ID}_${A}_r$REP
+  julia --startup-file=no --project=$P $P/experiments/tree_ablation/validate_pair.jl $SD/sol_parsim_$a.jls $SD/sol_parsim_$b.jls \
+    $R/parallel_in_time/logs/fddp_$a.log $R/parallel_in_time/logs/fddp_$b.log > "$M/pair_T${T}_${A}_r$REP.txt" 2>&1
+  echo "PAIR T=$T arm=$A repeat=$REP $(grep -E 'TREE_ABLATION_PAIR_PASS|ERROR' "$M/pair_T${T}_${A}_r$REP.txt" | head -1)" >> "$M/summary.txt"
+done; done; done
 date -Is > "$M/finished"
