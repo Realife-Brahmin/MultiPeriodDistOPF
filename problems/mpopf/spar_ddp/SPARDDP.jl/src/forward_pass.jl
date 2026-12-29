@@ -33,11 +33,12 @@ function forward_pass!(solver::Solver{T, nx, nu, nc, nux, ncx},
     # step the fraction-to-boundary rule allows (affine_linesearch.jl).
     aff = nothing
     if _affine_linesearch()
+        _STEP_ERRORS[] = (options.κ_ϵ * μ, data.dual_inf, data.primal_inf)
         directions_hook = AFFINE_DIRECTIONS_HOOK[]
         isnothing(directions_hook) || (aff = directions_hook(solver, ocp, data, τ))
         aff === nothing && (aff = affine_directions(solver, ocp, data, τ))
     end
-    aff === nothing || (data.step_size = aff.γmax)
+    aff === nothing || (data.step_size = _control_step(aff))
 
     θ_prev = data.primal_1_curr
     L_prev = data.barrier_lagrangian_curr

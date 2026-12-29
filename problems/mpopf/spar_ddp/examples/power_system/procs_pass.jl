@@ -367,7 +367,7 @@ function pw_directions(t::Int, x::Vector{Float64}, τ::Float64, split::Bool)
         end
     end
     W.dir[t] = (dx=δx, du=du, dϕ=dϕ, dzl=dzl, dzu=dzu)
-    return (γ=γ, γd=γd, el=(time_ns() - t0) / 1e9, gc=_pw_gc() - g0)
+    return (γ=γ, γd=γd, dz=SPARDDP._dz_max(cl, dzl, dzu), el=(time_ns() - t0) / 1e9, gc=_pw_gc() - g0)
 end
 
 # Period t's part of a trial point (the loop body of threaded_affine_rollout!).
@@ -598,6 +598,7 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
     scaling_dual = max(options.s_max, (ϕ_norm + z_norm) / max(ni + nc * N, 1.0)) / options.s_max
     scaling_cs = max(options.s_max, z_norm / max(ni, 1.0)) / options.s_max
     d.dual_inf /= scaling_dual
+    SPARDDP._DUAL_SCALING[] = scaling_dual
     d.cs_inf_0 /= scaling_cs
     d.cs_inf_μ /= scaling_cs
     d.barrier_lagrangian_curr += d.objective
@@ -645,14 +646,14 @@ function procs_affine_directions(solver, ocp, d, τ::T) where T
             d.k, (t1 - t0) / 1e9, (time_ns() - t1) / 1e9, maximum(x.el for x in r), sum(x.el for x in r),
             sum(x.gc for x in r), γmax, γdual)
     E = Vector{Vector{T}}()
-    return SPARDDP.AffineDirections{T}(E, E, E, E, E, γmax, γdual)
+    return SPARDDP.AffineDirections{T}(E, E, E, E, E, γmax, γdual, T(maximum(x.dz for x in r)))
 end
 
 function procs_affine_rollout!(solver, ocp, d, dir, γ::T) where T
     M = _PM[]::ProcsMain
     N = ocp.N
     μ = Float64(d.μ)
-    γz = SPARDDP._multiplier_step(dir.γdual, dir.γmax, γ)
+    γz = SPARDDP._multiplier_step(dir, γ)
     t0 = time_ns()
     r = _pm_all((t, w) -> remotecall_fetch(pw_rollout, w, t, Float64(γ), Float64(γz), μ), M, N)
     d.status = 0

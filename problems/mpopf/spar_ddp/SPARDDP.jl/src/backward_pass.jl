@@ -1322,6 +1322,7 @@ function backward_pass!(solver::Solver{T, nx, nu, nc, nux, ncx}, ocp::OCP{T, nx,
         scaling_dual = max(options.s_max, (ϕ_norm + z_norm) / max(ni + nc * ocp.N, 1.0))  / options.s_max
         scaling_cs = max(options.s_max, z_norm / max(ni, 1.0))  / options.s_max
         data.dual_inf /= scaling_dual
+        _DUAL_SCALING[] = scaling_dual
         data.cs_inf_0 /= scaling_cs
         data.cs_inf_μ /= scaling_cs
         data.barrier_lagrangian_curr += data.objective

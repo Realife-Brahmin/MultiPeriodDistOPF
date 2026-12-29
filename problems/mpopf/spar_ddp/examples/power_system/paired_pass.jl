@@ -493,6 +493,7 @@ function paired_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj,
     scaling_dual = max(options.s_max, (ϕ_norm + z_norm) / max(ni + nc * N, 1.0)) / options.s_max
     scaling_cs = max(options.s_max, z_norm / max(ni, 1.0)) / options.s_max
     d.dual_inf /= scaling_dual
+    SPARDDP._DUAL_SCALING[] = scaling_dual
     d.cs_inf_0 /= scaling_cs
     d.cs_inf_μ /= scaling_cs
     d.barrier_lagrangian_curr += d.objective

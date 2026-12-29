@@ -447,6 +447,7 @@ function threaded_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, tra
     scaling_dual = max(options.s_max, (ϕ_norm + z_norm) / max(ni + nc * N, 1.0)) / options.s_max
     scaling_cs = max(options.s_max, z_norm / max(ni, 1.0)) / options.s_max
     d.dual_inf /= scaling_dual
+    SPARDDP._DUAL_SCALING[] = scaling_dual
     d.cs_inf_0 /= scaling_cs
     d.cs_inf_μ /= scaling_cs
     d.barrier_lagrangian_curr += d.objective
@@ -489,7 +490,7 @@ function threaded_affine_directions(solver, ocp, d, τ::T) where T
     end
     dx = Vector{Vector{T}}(undef, N); du = Vector{Vector{T}}(undef, N)
     dϕ = Vector{Vector{T}}(undef, N); dzl = Vector{Vector{T}}(undef, N); dzu = Vector{Vector{T}}(undef, N)
-    γs = ones(T, N); γds = ones(T, N)
+    γs = ones(T, N); γds = ones(T, N); dzs = zeros(T, N)
     split = SPARDDP._split_step()
     blas_threads = BLAS.get_num_threads()
     BLAS.set_num_threads(1)
@@ -521,20 +522,20 @@ function threaded_affine_directions(solver, ocp, d, τ::T) where T
                     end
                 end
             end
-            γs[t] = γ; γds[t] = γd
+            γs[t] = γ; γds[t] = γd; dzs[t] = SPARDDP._dz_max(cl, el, eu)
         end
     finally
         BLAS.set_num_threads(blas_threads)
     end
     γmax = minimum(γs)
-    return SPARDDP.AffineDirections{T}(dx, du, dϕ, dzl, dzu, γmax, split ? minimum(γds) : T(NaN))
+    return SPARDDP.AffineDirections{T}(dx, du, dϕ, dzl, dzu, γmax, split ? minimum(γds) : T(NaN), maximum(dzs))
 end
 
 function threaded_affine_rollout!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, d, dir, γ::T) where {T, nx, nu, nc}
     μ = d.μ
     cl = ocp.control_limits
     N = ocp.N
-    γz = SPARDDP._multiplier_step(dir.γdual, dir.γmax, γ)
+    γz = SPARDDP._multiplier_step(dir, γ)
     c1 = zeros(T, N); cϕ = zeros(T, N); logl = zeros(T, N); logu = zeros(T, N); lv = zeros(T, N)
     bad = falses(N)
     Threads.@threads for t in 1:N
