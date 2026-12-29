@@ -187,3 +187,29 @@ than elsewhere (1e-5 to 1e-4). Logs in `kamiak/results_31843080_med3980/` and
 
 The step rule on the lossy problem at `T=288` (`~/kamiak_jobs/lossy_dec28`), then the lossy
 campaign (two repeats, DDP and Ipopt), then the paper's numbers.
+
+## Common-source decks for med3980 and sf6937 (2026-12-28)
+
+`test_networks/ieee9500xf_common_1ph` and `smartds_p1u_xf_common_1ph` replace the
+`_sub1_` decks from here on. There, one substation carried every area through closed
+ties, and the idle power flow (batteries idle, PV at unity power factor) fell far
+below the 0.95 limit; now every substation transformer starts from one supply bus and
+all ties stay open, as the originals operate. Same buses, batteries and PV units;
+sf6937 carries its full load (0.6 before), med3980's fixed capacitors are halved.
+
+| idle voltage over the day, `T=24` | old deck | new deck |
+|---|---|---|
+| med3980 | 0.844-1.050 | 0.973-1.050 |
+| sf6937 | 0.686-1.050 | 0.996-1.050 |
+
+`T=24`, 95% batteries, iterations (objective), tolerance 1e-5 for DDP and 1e-6 for Ipopt:
+
+| | DDP, common step | DDP, option 3 | Ipopt MA57 |
+|---|---|---|---|
+| med3980 | 65 (11879.994) | 58 (11879.994) | 55 (11879.786) |
+| sf6937 | 47 (65327.391) | 41 (65325.772) | 45 (65325.577) |
+
+On the old decks DDP took 108 and 128 and Ipopt 108 and 102. All six dispatches pass the
+OpenDSS check with its own battery energies. Voltages: `idle_day_voltages.jl` (our
+sweep, every hour) and `idle_voltages_opendss.jl`; logs in `local_309/common_source_T24/`.
+med2522's idle voltage also falls to 0.881; its deck is unchanged.

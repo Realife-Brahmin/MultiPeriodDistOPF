@@ -1,0 +1,28 @@
+Clear
+! smartds_p1u_xf_common_1ph (sf6937, common source): the whole smartds_p1u_xf_1ph network fed from one supply point.
+! For the single-source models (SPAR-DDP, 2026-12-28); replaces smartds_p1u_xf_sub1_1ph, where one substation
+! carried all five areas through closed ties at 0.6 of the load and the idle power flow fell to 0.83 pu.
+!   - the five substation transformers start from one high-voltage bus (their five stiff 1.05 pu sources, merged;
+!     the original has one 69 kV sub-transmission network there);
+!   - every tie stays open, as the original operates: the network is radial, one branch per transformer;
+!   - loads (full), capacitors, PV and batteries are the source deck's.
+New Circuit.smartds_p1u_xf_common_1ph basekv=7.1996 Bus1=sb1_p1uhs2_1247_node_1_3 pu=1.05 phases=1 R1=0 X1=0.00000001 R0=0 X0=0.00000001
+Redirect ../smartds_p1u_xf_1ph/BranchData.dss
+Line.xfmr_sb8_p1uhs1_1247_trans_2.bus2=sb1_p1uhs2_1247_node_1_3.1
+Line.xfmr_sb8_p1uhs3_1247_trans_2.bus2=sb1_p1uhs2_1247_node_1_3.1
+Line.xfmr_sb9_p1uhs0_1247_trans_263.bus1=sb1_p1uhs2_1247_node_1_3.1
+Line.xfmr_sb9_p1uhs0_1247_trans_264.bus1=sb1_p1uhs2_1247_node_1_3.1
+Redirect ../smartds_p1u_xf_1ph/Ties.dss
+Redirect ../LoadShapeDefault.dss
+Redirect ../LoadShapePVDefault.dss
+Redirect ../smartds_p1u_xf_1ph/Loads.dss
+Redirect ../smartds_p1u_xf_1ph/Capacitor.dss
+Redirect ../smartds_p1u_xf_1ph/PVSystem.dss
+Redirect ../smartds_p1u_xf_1ph/Storage.dss
+
+Set VoltageBases = [12.47]
+Set mode = Daily
+Set stepsize = 1h
+Set number = 1
+
+CalcVoltageBases

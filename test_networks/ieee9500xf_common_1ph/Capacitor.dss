@@ -1,0 +1,6 @@
+! ieee9500xf_common_1ph: ieee9500xf_1ph's capacitor banks at half their kvar. At full size, fixed, they lift the
+! idle power flow to 1.053 pu at midday (the original switches them by CapControl); at half it stays in 0.973-1.050.
+New Capacitor.C_r18242 Phases=1 Bus1=r18242.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_r20185 Phases=1 Bus1=r20185.1 kV=7.1996 kvar=149.982 conn=wye
+New Capacitor.C_r42246 Phases=1 Bus1=r42246.1 kV=7.1996 kvar=199.976 conn=wye
+New Capacitor.C_r42247 Phases=1 Bus1=r42247.1 kV=7.1996 kvar=149.982 conn=wye

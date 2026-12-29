@@ -1,0 +1,25 @@
+Clear
+! ieee9500xf_common_1ph (med3980, common source): the whole ieee9500xf_1ph network fed from one supply point.
+! For the single-source models (SPAR-DDP, 2026-12-28); replaces ieee9500xf_sub1_1ph, where one substation carried
+! all three areas through closed ties and the idle power flow fell to 0.86 pu.
+!   - the three substation transformers start from one high-voltage bus (their three stiff 1.05 pu sources, merged);
+!   - every tie stays open, as the original operates: the network is radial, one branch per substation;
+!   - loads, PV and batteries are the source deck's; its fixed capacitors are halved (Capacitor.dss).
+New Circuit.ieee9500xf_common_1ph basekv=7.1996 Bus1=hvmv69sub1_hsb pu=1.05 phases=1 R1=0 X1=0.00000001 R0=0 X0=0.00000001
+Redirect ../ieee9500xf_1ph/BranchData.dss
+Line.xfmr_hvmv69_11sub2.bus1=hvmv69sub1_hsb.1
+Line.xfmr_hvmv69_11sub3.bus1=hvmv69sub1_hsb.1
+Redirect ../ieee9500xf_1ph/Ties.dss
+Redirect ../LoadShapeDefault.dss
+Redirect ../LoadShapePVDefault.dss
+Redirect ../ieee9500xf_1ph/Loads.dss
+Redirect Capacitor.dss
+Redirect ../ieee9500xf_1ph/PVSystem.dss
+Redirect ../ieee9500xf_1ph/Storage.dss
+
+Set VoltageBases = [12.47]
+Set mode = Daily
+Set stepsize = 1h
+Set number = 1
+
+CalcVoltageBases
