@@ -1,0 +1,24 @@
+BEGIN T=288 arm=ddp-r0l1 repeat=1 2026-12-28T16:21:15-08:00
+END T=288 arm=ddp-r0l1 repeat=1 wall=810s | solve complete: 107.815 s, iterations=18, status=0 | FilterDDP objective=2734596.100753624458 max_equality_residual=1.234e-06 | charge_and_discharge_max_kw=2.318e-03 battery_periods=0 | below limit: 0 of 2972160 above limit: 0 execution=pass 
+BEGIN T=288 arm=ddp-r1l1 repeat=1 2026-12-28T16:34:45-08:00
+END T=288 arm=ddp-r1l1 repeat=1 wall=772s | solve complete: 103.729 s, iterations=18, status=0 | FilterDDP objective=2734596.100753623992 max_equality_residual=1.234e-06 | charge_and_discharge_max_kw=2.318e-03 battery_periods=0 | below limit: 0 of 2972160 above limit: 0 execution=pass 
+BEGIN T=288 arm=ddp-r1l8 repeat=1 2026-12-28T16:47:37-08:00
+END T=288 arm=ddp-r1l8 repeat=1 wall=768s | solve complete: 100.279 s, iterations=18, status=0 | FilterDDP objective=2734596.100753624458 max_equality_residual=1.234e-06 | charge_and_discharge_max_kw=2.318e-03 battery_periods=0 | below limit: 0 of 2972160 above limit: 0 execution=pass 
+BEGIN T=288 arm=ddp-r1l8 repeat=2 2026-12-28T17:00:25-08:00
+END T=288 arm=ddp-r1l8 repeat=2 wall=758s | solve complete: 95.486 s, iterations=18, status=0 | FilterDDP objective=2734596.100753624458 max_equality_residual=1.234e-06 | charge_and_discharge_max_kw=2.318e-03 battery_periods=0 | below limit: 0 of 2972160 above limit: 0 execution=pass 
+BEGIN T=288 arm=ddp-r1l1 repeat=2 2026-12-28T17:13:03-08:00
+END T=288 arm=ddp-r1l1 repeat=2 wall=777s | solve complete: 106.321 s, iterations=18, status=0 | FilterDDP objective=2734596.100753623992 max_equality_residual=1.234e-06 | charge_and_discharge_max_kw=2.318e-03 battery_periods=0 | below limit: 0 of 2972160 above limit: 0 execution=pass 
+BEGIN T=288 arm=ddp-r0l1 repeat=2 2026-12-28T17:26:00-08:00
+END T=288 arm=ddp-r0l1 repeat=2 wall=784s | solve complete: 109.190 s, iterations=18, status=0 | FilterDDP objective=2734596.100753624458 max_equality_residual=1.234e-06 | charge_and_discharge_max_kw=2.318e-03 battery_periods=0 | below limit: 0 of 2972160 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-r0l1 repeat=1 2026-12-28T17:39:04-08:00
+END T=96 arm=ddp-r0l1 repeat=1 wall=416s | solve complete: 46.986 s, iterations=16, status=0 | FilterDDP objective=2729201.928269232158 max_equality_residual=6.561e-06 | charge_and_discharge_max_kw=7.500e-04 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-r1l1 repeat=1 2026-12-28T17:46:00-08:00
+END T=96 arm=ddp-r1l1 repeat=1 wall=413s | solve complete: 44.589 s, iterations=16, status=0 | FilterDDP objective=2729201.928269232158 max_equality_residual=6.561e-06 | charge_and_discharge_max_kw=7.500e-04 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-r1l8 repeat=1 2026-12-28T17:52:53-08:00
+END T=96 arm=ddp-r1l8 repeat=1 wall=411s | solve complete: 45.711 s, iterations=16, status=0 | FilterDDP objective=2729201.928269232158 max_equality_residual=6.561e-06 | charge_and_discharge_max_kw=7.500e-04 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-r1l8 repeat=2 2026-12-28T17:59:44-08:00
+END T=96 arm=ddp-r1l8 repeat=2 wall=413s | solve complete: 44.461 s, iterations=16, status=0 | FilterDDP objective=2729201.928269232158 max_equality_residual=6.561e-06 | charge_and_discharge_max_kw=7.500e-04 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-r1l1 repeat=2 2026-12-28T18:06:37-08:00
+END T=96 arm=ddp-r1l1 repeat=2 wall=413s | solve complete: 45.445 s, iterations=16, status=0 | FilterDDP objective=2729201.928269232158 max_equality_residual=6.561e-06 | charge_and_discharge_max_kw=7.500e-04 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-r0l1 repeat=2 2026-12-28T18:13:30-08:00
+END T=96 arm=ddp-r0l1 repeat=2 wall=419s | solve complete: 47.406 s, iterations=16, status=0 | FilterDDP objective=2729201.928269232158 max_equality_residual=6.561e-06 | charge_and_discharge_max_kw=7.500e-04 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 

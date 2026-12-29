@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Two-repeat matched runs on the October 16 campaign's protocol (run_case.sh of
 # proper_logging_campaign_oct16) with the current DDP: chunked scan where it is
-# shallower, separate primal/dual step lengths (DDP_SPLIT, default 1), balanced
+# shallower, the multiplier-step rule DDP_SPLIT (default 0, the common step), balanced
 # combinations on the rounds path, collector once a pass. Ipopt as in October:
 # HSL MA57/MA97 on one thread, tol 1e-6, monotone, original-residual output.
 # Both: periodic profile, per-system C_B and soft terminal SOC, screening
@@ -12,8 +12,12 @@
 # 1.0 gives the lossless model of the campaigns up to November). The check after
 # each solve includes the replay with OpenDSS's own batteries carrying the energy.
 # DDP_RIGHT=1: right-sided merge kernel; DDP_LEND=n: up to n BLAS threads a merge, on
-# the cores of idle workers (procs_pass.jl). An arm "ddp-r<0|1>l<n>" sets both, to
-# compare them on one node.
+# the cores of idle workers (procs_pass.jl); defaults 1 and 8. An arm "ddp-r<0|1>l<n>"
+# sets both and an arm "ddp-s<k>" the step rule, to compare them on one node.
+# Start, both solvers: power flow with the batteries at BATTERY_START (0.45) of their
+# rating both ways, net storage power zero. DDP_START (3): its starting prices and
+# battery-bound multipliers (price_start.jl); Ipopt estimates its own.
+# Both solvers stop at 1e-6 on every system (until 2026-12-28 DDP at 1e-5 but for ieee123).
 # DDP_REPS=1 for a diagnostic of the iteration path (default 2, reportable runs).
 #   sbatch ... campaign_job.sh <system> "<T list>" "<arms: ddp ma57 ma97>"
 set -uo pipefail
@@ -26,13 +30,13 @@ unset NO_COLOR FORCE_COLOR OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINI
 M="$C/jobs/${SLURM_JOB_ID}_$SYS"; mkdir -p "$M"
 { date -Is; hostname; julia --version; lscpu; scontrol show job "$SLURM_JOB_ID"; } > "$M/hardware.txt"
 grep -q '6438Y+' "$M/hardware.txt" || { echo "WRONG_NODE"; exit 2; }
-echo "DDP_SPLIT=${DDP_SPLIT:-1} DDP_REPS=${DDP_REPS:-2} DDP_RIGHT=${DDP_RIGHT:-0} DDP_LEND=${DDP_LEND:-1} BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
+echo "DDP_SPLIT=${DDP_SPLIT:-0} DDP_REPS=${DDP_REPS:-2} DDP_RIGHT=${DDP_RIGHT:-1} DDP_LEND=${DDP_LEND:-8} DDP_START=${DDP_START:-3} BATTERY_START=${BATTERY_START:-0.45} IPOPT_START=${IPOPT_START:-} TOL=1e-6 BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
 squeue -h -w "$SLURMD_NODENAME" -t RUNNING,COMPLETING,SUSPENDED -o '%i %u %C' > "$M/node_jobs.txt"
 P=problems/mpopf/spar_ddp; R=$P/results
 mkdir -p $R/network_filterddp $R/parallel_in_time/logs $R/opendss_check $R/kkt_ordering/captures/solutions
 export REDUCED_PROFILE=periodic REDUCED_CB=system TERMINAL_SOC_SOFT=1
-export BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95}
-TOL=1e-5; [ "$SYS" = ieee123C_1ph ] && TOL=1e-6
+export BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} BATTERY_START=${BATTERY_START:-0.45}
+TOL=1e-6
 REV=$(echo $ARMS | tr ' ' '\n' | tac | tr '\n' ' ')
 for T in $TS; do
   D=$R/network_filterddp/network_data_${SYS}_T${T}_periodic.jls
@@ -47,10 +51,10 @@ for T in $TS; do
       tag=camp_${SLURM_JOB_ID}_${A}_r$REP
       echo "BEGIN T=$T arm=$A repeat=$REP $(date -Is)" >> "$M/summary.txt"; t0=$(date +%s)
       if [ "${A%%-*}" = ddp ]; then
-        RIGHT=${DDP_RIGHT:-0}; LEND=${DDP_LEND:-1}
-        case $A in ddp-r?l*) RIGHT=${A#ddp-r}; RIGHT=${RIGHT%%l*}; LEND=${A##*l};; esac
+        RIGHT=${DDP_RIGHT:-1}; LEND=${DDP_LEND:-8}; SPLIT=${DDP_SPLIT:-0}
+        case $A in ddp-r?l*) RIGHT=${A#ddp-r}; RIGHT=${RIGHT%%l*}; LEND=${A##*l};; ddp-s?) SPLIT=${A#ddp-s};; esac
         FILTERDDP_PAIRED_RIGHT=$RIGHT FILTERDDP_PROCS_LEND=$LEND FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
-        FILTERDDP_SPLIT_STEP=${DDP_SPLIT:-1} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
+        FILTERDDP_SPLIT_STEP=$SPLIT FILTERDDP_PRICE_START=${DDP_START:-3} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
           PAIRED_WARMUP=full PAIRED_TOL=$TOL bash $P/examples/power_system/run_paired.sh "$SYS" "$T" procs "$tag" > "$M/run_T${T}_${A}_r$REP.out" 2>&1
         L=$R/parallel_in_time/logs/fddp_${SYS}_T${T}_paired_${tag}.log; O=$R/opendss_check/parsim_${SYS}_T${T}_paired_${tag}.log
         RES="$(grep -E 'solve complete' "$L" | tail -1) | $(grep -oE 'FilterDDP objective=[-0-9.eE+]+ max_equality_residual=[0-9.eE+-]+' "$L")"
@@ -59,7 +63,7 @@ for T in $TS; do
         else lib=$HOME/opt/hsl-private/install/ma57-3.11.3-metis/lib/libma57.so; extra=ma57_pivot_order=2; fi
         L=$M/ipopt_T${T}_${A}_r$REP.log; SOL=$M/sol_T${T}_${A}_r$REP.jls
         IPOPT_SCREEN=substation,vupper,ell,psubs IPOPT_LOADFLOW_START=1 IPOPT_MATCH_DDP_START=1 IPOPT_TRACE=1 IPOPT_WARMUP=full \
-          IPOPT_EXTRA_OPTIONS="linear_solver=$A;hsllib=$lib;linear_system_scaling=none;tol=1e-6;mu_strategy=monotone;inf_pr_output=original;$extra" \
+          IPOPT_EXTRA_OPTIONS="linear_solver=$A;hsllib=$lib;linear_system_scaling=none;tol=1e-6;mu_strategy=monotone;inf_pr_output=original;$extra${IPOPT_START:+;$IPOPT_START}" \
           IPOPT_SAVE_DISPATCH=$SOL julia --startup-file=no --project=$P $P/examples/power_system/centralized_ipopt_matched.jl "$SYS" "$T" "$M/ipopt_T${T}_${A}_r${REP}_internal.log" > "$L" 2>&1
         bash $P/examples/power_system/run_opendss_check.sh "$SYS" "$T" "$SOL" "$tag" > "$M/opendss_T${T}_${A}_r$REP.out" 2>&1
         rm -f "$SOL"; O=$R/opendss_check/$tag.log

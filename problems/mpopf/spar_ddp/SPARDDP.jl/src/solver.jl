@@ -111,6 +111,9 @@ function get_trajectory(solver::Solver{T, nx, nu, nc, nux, ncx}
 	return x, u
 end
 
+# Called with the solver at the end of initialize_trajectory!, to change its start.
+const START_HOOK = Ref{Any}(nothing)
+
 function initialize_trajectory!(solver::Solver{T, nx, nu, nc, nux, ncx},
         u::AbstractVector{<:AbstractVector}, x1::AbstractVector) where {T, nx, nu, nc, nux, ncx}
     options = solver.options
@@ -146,6 +149,8 @@ function initialize_trajectory!(solver::Solver{T, nx, nu, nc, nux, ncx},
             x = solver.ocp.dynamics.f(x, ūt)
         end
     end
+    isnothing(START_HOOK[]) || START_HOOK[](solver)
+    return nothing
 end
 
 function update_nominal_trajectory!(solver::Solver{T, nx, nu, nc, nux, ncx}) where

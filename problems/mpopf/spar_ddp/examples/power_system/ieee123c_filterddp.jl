@@ -20,6 +20,7 @@ const REPO = normpath(joinpath(@__DIR__, "..", "..", "..", "..", ".."))
 include(joinpath(@__DIR__, "terminal_soc_penalty.jl"))
 include(joinpath(@__DIR__, "voltage_screening.jl"))
 include(joinpath(@__DIR__, "loadflow_start.jl"))
+include(joinpath(@__DIR__, "price_start.jl"))
 get(ENV, "FILTERDDP_BATTERY_SCHUR", "0") != "0" &&
     include(joinpath(@__DIR__, "battery_schur_hook.jl"))
 get(ENV, "FILTERDDP_TREE_KKT", "0") != "0" && include(joinpath(@__DIR__, "tree_kkt.jl"))
@@ -630,6 +631,9 @@ for (b,j) in enumerate(data[:Bset])
     end
 end
 ubar = [copy(u0) for _ in 1:T]
+price_level = parse(Int, get(ENV, "FILTERDDP_PRICE_START", "0"))
+price_level > 0 && (SPARDDP.START_HOOK[] = s -> price_start!(s, data, idx, price_level))
+println("PRICE_START level=$price_level")
 if get(ENV, "FILTERDDP_LOADFLOW_START", "0") != "0"
     init_start_ns = time_ns()
     sweeps = maximum(loadflow_start!(ubar[t], data, idx, t) for t in 1:T)
