@@ -264,3 +264,9 @@ day, and 0.993 to 1.050 pu in OpenDSS at full load without PV: no bus outside th
 med2522 for comparison: its idle power flow converges but some bus is below 0.95 pu in all
 24 hours (lowest 0.881, up to 1,777 of 2,522 buses). Its optimal dispatches are inside the
 limits because the PV inverters supply reactive power.
+
+First OPFs, `T=24`, 95% batteries, campaign start and tolerance 1e-6 (`local_309/p34u_T24/`):
+Ipopt MA57 56 iterations, objective 86690.2926; DDP with the capped step 47 iterations,
+86690.4132 (+0.00014%). Both pass the snapshot check and the replay with OpenDSS's own
+battery energies, voltages 1.006 to 1.050 pu. DDP's time there (278 s, four workers, no
+warm-up) is not a timing result.
