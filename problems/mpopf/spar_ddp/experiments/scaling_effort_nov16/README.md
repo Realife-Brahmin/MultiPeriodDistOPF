@@ -271,3 +271,32 @@ Ipopt MA57 56 iterations, objective 86690.2926; DDP with the capped step 47 iter
 86690.4132 (+0.00014%). Both pass the snapshot check and the replay with OpenDSS's own
 battery energies, voltages 1.006 to 1.050 pu. DDP's time there (278 s, four workers, no
 warm-up) is not a timing result.
+
+## Matrix library: OpenBLAS or Intel MKL (2026-12-28)
+
+Ipopt's result depends on its linear solver (MA57 or MA97). DDP has a choice of its own: the
+library that does the dense matrix work of the battery merges. Julia's default is OpenBLAS; arms
+ending in `-mkl` use Intel MKL 2025.0, for DDP through `FILTERDDP_BLAS_LIB` and for MA57 and MA97
+by preloading it. The dynamic linker's bindings confirm that both HSL libraries then take their
+dense kernels from MKL, and each DDP log names its library (`PROCS_BLAS`).
+
+One merge on one core (Gold 6438Y+, `kamiak/matrix_library_dec28/merge_32331069.txt`), OpenBLAS to
+MKL: 270 batteries 4.6 to 2.3 ms, 506 batteries 22.5 to 13.0 ms, 1,020 batteries 141 to 96 ms, 1,496
+batteries 396 to 298 ms.
+
+Full solves of large10k at `T=288` on one node (job 32331078, one repeat, all pass OpenDSS):
+
+| | OpenBLAS | MKL | iterations |
+|---|---|---|---|
+| DDP | 113.5 s | 95.1 s | 21 |
+| MA97 | 257.6 s | 270.2 s | 18 |
+| MA57 | not run in this job (409.5 and 407.5 s in job 32330681) | 389.8 s | 18 |
+
+DDP is 16% faster with MKL: 11.3 s less in the merges, 6.5 s less in the finish. Iterations are the
+same and the objective agrees to 15 digits. MA97 does not gain: its three OpenBLAS runs span 257.6
+to 268.9 s. MA57 is about 5% faster, across different nodes. On ieee123 at `T=24` neither method
+gains (0.27 to 0.36 s for all six arms).
+
+Rule for the campaign: run both libraries for every method, keep every run in `runs.csv`, and
+compare the fastest DDP arm with the fastest Ipopt arm. Jobs `*_mkl` add the MKL arms to the cases
+first run with OpenBLAS only; the `*_low` and `p34u_144` jobs run all six arms on one node.

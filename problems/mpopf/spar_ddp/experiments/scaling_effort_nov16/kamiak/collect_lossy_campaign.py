@@ -44,8 +44,9 @@ with open(out / "runs.csv", "w", newline="") as fh:
     w = csv.DictWriter(fh, rows[0].keys(), lineterminator="\n"); w.writeheader(); w.writerows(rows)
 med = defaultdict(list)
 for r in rows: med[r["system"], r["T"], r["solver"]].append(float(r["full_s"]))
-for s, T in sorted({k[:2] for k in med}):
-    v = {a: statistics.median(med[s, T, a]) for a in ("ddp", "ma57", "ma97") if (s, T, a) in med}
-    n = {a: len(med[s, T, a]) for a in v}
-    print(f"{s:28s} T={T:<4d}", "  ".join(f"{a} {v[a]:.1f} s (n={n[a]})" for a in v),
-          "  ".join(f"{a}/ddp {v[a] / v['ddp']:.2f}" for a in ("ma57", "ma97") if a in v and "ddp" in v))
+ARMS = ("ddp", "ddp-mkl", "ma57", "ma57-mkl", "ma97", "ma97-mkl")
+for s, T in sorted({k[:2] for k in med}):                  # medians; ratio: fastest Ipopt over fastest DDP
+    v = {a: statistics.median(med[s, T, a]) for a in ARMS if (s, T, a) in med}
+    ddp, ip = ([x for a, x in v.items() if a.startswith("ddp") == is_ddp] for is_ddp in (True, False))
+    print(f"{s:28s} T={T:<4d}", "  ".join(f"{a} {v[a]:.1f} (n={len(med[s, T, a])})" for a in v),
+          f" | {min(ip) / min(ddp):.2f}x" if ddp and ip else "")

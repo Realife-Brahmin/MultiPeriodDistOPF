@@ -7,3 +7,6 @@ END T=288 arm=ma97 repeat=1 wall=1259s | status=LOCALLY_SOLVED iterations=40 obj
 BEGIN T=288 arm=ma97 repeat=2 2026-12-28T19:48:41-08:00
 END T=288 arm=ma97 repeat=2 wall=1259s | status=LOCALLY_SOLVED iterations=40 objective=66127.173854921173 solve_time_s=448.287 | charge_and_discharge_max_kw=2.142e-04 battery_periods=0 | below limit: 0 of 1996416 above limit: 0 execution=pass 
 BEGIN T=288 arm=ma57 repeat=2 2026-12-28T20:09:40-08:00
+END T=288 arm=ma57 repeat=2 wall=1361s | status=LOCALLY_SOLVED iterations=40 objective=66127.173854921173 solve_time_s=499.658 | charge_and_discharge_max_kw=2.142e-04 battery_periods=0 | below limit: 0 of 1996416 above limit: 0 execution=pass 
+BEGIN T=288 arm=ddp repeat=2 2026-12-28T20:32:21-08:00
+END T=288 arm=ddp repeat=2 wall=570s | solve complete: 68.044 s, iterations=46, status=0 | FilterDDP objective=66129.135580827889 max_equality_residual=2.270e-08 | charge_and_discharge_max_kw=2.250e-03 battery_periods=266 | below limit: 0 of 1996416 above limit: 0 execution=pass 
