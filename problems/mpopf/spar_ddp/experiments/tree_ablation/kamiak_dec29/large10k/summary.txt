@@ -1,0 +1,16 @@
+BEGIN T=96 arm=ddp-mkl repeat=1 2026-12-29T09:55:35-08:00
+END T=96 arm=ddp-mkl repeat=1 wall=494s | solve complete: 39.220 s, iterations=16, status=0 | FilterDDP objective=2729200.880833540577 max_equality_residual=5.549e-07 | charge_and_discharge_max_kw=7.500e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-umf-mkl repeat=1 2026-12-29T10:03:49-08:00
+END T=96 arm=ddp-umf-mkl repeat=1 wall=660s | solve complete: 145.870 s, iterations=16, status=0 | FilterDDP objective=2729200.880833541043 max_equality_residual=5.549e-07 | charge_and_discharge_max_kw=7.500e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-umf repeat=1 2026-12-29T10:14:49-08:00
+END T=96 arm=ddp-umf repeat=1 wall=673s | solve complete: 157.191 s, iterations=16, status=0 | FilterDDP objective=2729200.880833540577 max_equality_residual=5.549e-07 | charge_and_discharge_max_kw=7.500e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-umf repeat=2 2026-12-29T10:26:02-08:00
+END T=96 arm=ddp-umf repeat=2 wall=665s | solve complete: 152.926 s, iterations=16, status=0 | FilterDDP objective=2729200.880833540577 max_equality_residual=5.549e-07 | charge_and_discharge_max_kw=7.500e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-umf-mkl repeat=2 2026-12-29T10:37:07-08:00
+END T=96 arm=ddp-umf-mkl repeat=2 wall=652s | solve complete: 146.530 s, iterations=16, status=0 | FilterDDP objective=2729200.880833541043 max_equality_residual=5.549e-07 | charge_and_discharge_max_kw=7.500e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-mkl repeat=2 2026-12-29T10:47:59-08:00
+END T=96 arm=ddp-mkl repeat=2 wall=447s | solve complete: 38.431 s, iterations=16, status=0 | FilterDDP objective=2729200.880833540577 max_equality_residual=5.549e-07 | charge_and_discharge_max_kw=7.500e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+PAIR T=96 arm=ddp-umf-mkl repeat=1 TREE_ABLATION_PAIR_PASS system=large10kC_1ph T=96 max_relative_x=1.035e-14 max_relative_u=7.992e-15 iterations_tree=16 iterations_umfpack=16
+PAIR T=96 arm=ddp-umf repeat=1 TREE_ABLATION_PAIR_PASS system=large10kC_1ph T=96 max_relative_x=9.271e-15 max_relative_u=7.667e-15 iterations_tree=16 iterations_umfpack=16
+PAIR T=96 arm=ddp-umf-mkl repeat=2 TREE_ABLATION_PAIR_PASS system=large10kC_1ph T=96 max_relative_x=1.035e-14 max_relative_u=7.992e-15 iterations_tree=16 iterations_umfpack=16
+PAIR T=96 arm=ddp-umf repeat=2 TREE_ABLATION_PAIR_PASS system=large10kC_1ph T=96 max_relative_x=9.271e-15 max_relative_u=7.667e-15 iterations_tree=16 iterations_umfpack=16

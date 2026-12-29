@@ -10,6 +10,23 @@ October 16 paper campaign. Never copy these results into the paper automatically
 > six systems at T=96: arms `ddp-umf` and `ddp-umf-mkl` of
 > `experiments/scaling_effort_nov16/kamiak/campaign_job.sh`.
 
+## Rerun of December 29 (T=96, lossy batteries, tolerance 1e-6, 64 cores)
+
+`kamiak_dec29/`, collected by `collect_dec29.py` (which prints this table). Medians of two runs; UMFPACK
+with the faster of OpenBLAS and MKL, the tree with MKL. "Own time-steps" adds up, over all backward
+passes, the part in which each worker reduces its own time-steps. All solves pass OpenDSS and every pair
+passes `validate_pair.jl`: same iterations, trajectories equal to 1.1e-14.
+
+| System | Tree [s] | UMFPACK [s] | Ratio | Own time-steps [s] | Ratio | Merges between workers [s] |
+|---|---:|---:|---:|---:|---:|---:|
+| ieee123 | 0.94 | 1.12 | 1.2 | 0.1 / 0.3 | 2.3 | 0.3 / 0.3 |
+| med2522 | 12.56 | 36.72 | 2.9 | 5.8 / 29.7 | 5.2 | 1.7 / 2.0 |
+| med3980 | 11.40 | 41.84 | 3.7 | 4.8 / 35.6 | 7.4 | 1.7 / 1.8 |
+| sf6937 | 26.57 | 149.97 | 5.6 | 8.8 / 132.3 | 15 | 8.7 / 9.4 |
+| large10k | 38.83 | 146.20 | 3.8 | 5.2 / 113.2 | 22 | 25.4 / 24.4 |
+
+P34U is still running.
+
 ## Questions and controls
 
 1. **Topology-specific gain:** radial elimination versus generic sparse UMFPACK
