@@ -5,7 +5,7 @@ Clear
 !     has one 69 kV sub-transmission network there, from one 230 kV source);
 !   - every tie stays open, as the original operates: the network is radial, one branch per transformer;
 !   - loads (the dataset's own peak hour), PV and batteries are the source deck's;
-!   - 34 of the 52 capacitor banks stay in service (Capacitor.dss).
+!   - 35 of the 52 capacitor banks stay in service (Capacitor.dss).
 New Circuit.smartds_p34u_xf_common_1ph basekv=7.1996 Bus1=sb10_p34uhs1_1247_node_10_6 pu=1.05 phases=1 R1=0 X1=0.00000001 R0=0 X0=0.00000001
 Redirect ../smartds_p34u_xf_1ph/BranchData.dss
 Line.xfmr_sb10_p34uhs3_1247_trans_301.bus1=sb10_p34uhs1_1247_node_10_6.1
@@ -22,7 +22,7 @@ Redirect ../smartds_p34u_xf_1ph/Ties.dss
 Redirect ../LoadShapeDefault.dss
 Redirect ../LoadShapePVDefault.dss
 Redirect ../smartds_p34u_xf_1ph/Loads.dss
-Redirect Capacitor.dss     ! 34 of the source deck's 52 banks
+Redirect Capacitor.dss     ! 35 of the source deck's 52 banks
 Redirect ../smartds_p34u_xf_1ph/PVSystem.dss
 Redirect ../smartds_p34u_xf_1ph/Storage.dss
 

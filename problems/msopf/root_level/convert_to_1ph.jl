@@ -89,9 +89,10 @@ const SYSTEMS = Dict(
                           flat_shapes = joinpath(TS, "smartds_sfo_p1u", "LoadShapes.dss"), secondary = true, p1u_variants = true, smartds_peak = true),
     # Sub-region P34U with its service transformers (user, 2026-12-28): eight substations and eleven substation
     # transformers on one 69 kV network, larger than large10k. SPAR-DDP feeds them from one supply bus
-    # (smartds_p34u_xf_common_1ph). Loads at its own peak hour (day 190, 16:00).
+    # (smartds_p34u_xf_common_1ph). Loads at its own peak hour (day 190, 16:00). Batteries and PV on 10% of all its
+    # buses each (user, 2026-12-28), as large10kC_1ph has, not of the primary buses only.
     "smartds_p34u_xf" => (; master = joinpath(TS, "smartds_sfo_p34u", "Master.dss"), base_kV = 12.47, seed = 2034, skip = nothing, drop_loads = nothing,
-                           flat_shapes = joinpath(TS, "smartds_sfo_p34u", "LoadShapes.dss"), secondary = true, smartds_peak = true),
+                           flat_shapes = joinpath(TS, "smartds_sfo_p34u", "LoadShapes.dss"), secondary = true, smartds_peak = true, der_all_buses = true),
     # Each of P1U's four substations on its own (each is a separately published deck with its own 69 kV source;
     # hs0 has two substation transformers, so its deck has two sources). Our own DERs by the usual rule.
     [("smartds_p1u_hs$k" => (; master = joinpath(TS, "smartds_sfo_p1u", "p1uhs$(k)_1247", "Master.dss"), base_kV = 12.47, seed = 20180 + k,
@@ -370,7 +371,7 @@ function place_ders(c)
     rng = MersenneTwister(c.cfg.seed)
     subset = Set([[s.bus for s in c.subs]; reduce(vcat, [s.mv for s in c.subs])])
     cands = sort([b for (b, s) in c.load_mv if real(s) > 0 && !(b in subset)])
-    n = round(Int, DER_FRACTION * length(c.mvbuses)); nboth = round(Int, OVERLAP * n)   # MV buses below the sources
+    n = round(Int, DER_FRACTION * length(get(c.cfg, :der_all_buses, false) ? c.buses : c.mvbuses)); nboth = round(Int, OVERLAP * n)   # MV buses below the sources
     n = min(n, (length(cands) + nboth) ÷ 2)
     pick = shuffle(rng, cands)[1:(2n - nboth)]
     pvb, btb = sort([pick[1:nboth]; pick[nboth+1:n]]), sort([pick[1:nboth]; pick[n+1:end]])

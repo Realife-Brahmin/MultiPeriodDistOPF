@@ -1,4 +1,4 @@
-! smartds_p34u_xf_common_1ph: the capacitor banks of smartds_p34u_xf_1ph that stay in service, 34 of 52 (59 % of the kvar).
+! smartds_p34u_xf_common_1ph: the capacitor banks of smartds_p34u_xf_1ph that stay in service, 35 of 52 (61 % of the kvar).
 ! The original opens a bank above 125 V on a 120 V base (CapControl, 1.0417 pu). With all of them always in service the
 ! idle network reaches 1.084 pu, on the small substations hs5, hs6 and hs7. Banks chosen by that rule over the idle day
 ! (batteries idle, PV at unity power factor) with experiments/scaling_effort_nov16/capacitors_in_service.jl.
@@ -36,3 +36,4 @@ New Capacitor.C_p34umv1 Phases=1 Bus1=p34umv1.1 kV=7.1996 kvar=150 conn=wye
 New Capacitor.C_p34umv2 Phases=1 Bus1=p34umv2.1 kV=7.1996 kvar=100 conn=wye
 New Capacitor.C_p34umv3 Phases=1 Bus1=p34umv3.1 kV=7.1996 kvar=150 conn=wye
 New Capacitor.C_p34umv4 Phases=1 Bus1=p34umv4.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34umv5 Phases=1 Bus1=p34umv5.1 kV=7.1996 kvar=100 conn=wye
