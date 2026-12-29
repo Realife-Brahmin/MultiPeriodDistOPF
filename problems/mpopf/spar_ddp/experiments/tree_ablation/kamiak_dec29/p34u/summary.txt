@@ -1,3 +1,16 @@
 BEGIN T=96 arm=ddp-mkl repeat=1 2026-12-29T11:34:38-08:00
 END T=96 arm=ddp-mkl repeat=1 wall=908s | solve complete: 217.981 s, iterations=44, status=0 | FilterDDP objective=87511.553858325729 max_equality_residual=1.094e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
 BEGIN T=96 arm=ddp-umf-mkl repeat=1 2026-12-29T11:49:46-08:00
+END T=96 arm=ddp-umf-mkl repeat=1 wall=2153s | solve complete: 846.071 s, iterations=44, status=0 | FilterDDP objective=87511.553858325729 max_equality_residual=1.094e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-umf repeat=1 2026-12-29T12:25:39-08:00
+END T=96 arm=ddp-umf repeat=1 wall=2237s | solve complete: 892.969 s, iterations=44, status=0 | FilterDDP objective=87511.553858325729 max_equality_residual=1.094e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-umf repeat=2 2026-12-29T13:02:56-08:00
+END T=96 arm=ddp-umf repeat=2 wall=2220s | solve complete: 881.413 s, iterations=44, status=0 | FilterDDP objective=87511.553858325729 max_equality_residual=1.094e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-umf-mkl repeat=2 2026-12-29T13:39:56-08:00
+END T=96 arm=ddp-umf-mkl repeat=2 wall=2168s | solve complete: 866.165 s, iterations=44, status=0 | FilterDDP objective=87511.553858325729 max_equality_residual=1.094e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-mkl repeat=2 2026-12-29T14:16:04-08:00
+END T=96 arm=ddp-mkl repeat=2 wall=884s | solve complete: 216.514 s, iterations=44, status=0 | FilterDDP objective=87511.553858325729 max_equality_residual=1.094e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+PAIR T=96 arm=ddp-umf-mkl repeat=1 TREE_ABLATION_PAIR_PASS system=smartds_p34u_xf_common_1ph T=96 max_relative_x=6.273e-16 max_relative_u=1.821e-16 iterations_tree=44 iterations_umfpack=44
+PAIR T=96 arm=ddp-umf repeat=1 TREE_ABLATION_PAIR_PASS system=smartds_p34u_xf_common_1ph T=96 max_relative_x=9.013e-15 max_relative_u=4.419e-15 iterations_tree=44 iterations_umfpack=44
+PAIR T=96 arm=ddp-umf-mkl repeat=2 TREE_ABLATION_PAIR_PASS system=smartds_p34u_xf_common_1ph T=96 max_relative_x=6.273e-16 max_relative_u=1.821e-16 iterations_tree=44 iterations_umfpack=44
+PAIR T=96 arm=ddp-umf repeat=2 TREE_ABLATION_PAIR_PASS system=smartds_p34u_xf_common_1ph T=96 max_relative_x=9.013e-15 max_relative_u=4.419e-15 iterations_tree=44 iterations_umfpack=44

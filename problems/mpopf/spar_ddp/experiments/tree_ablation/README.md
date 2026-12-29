@@ -24,8 +24,7 @@ passes `validate_pair.jl`: same iterations, trajectories equal to 1.1e-14.
 | med3980 | 11.40 | 41.84 | 3.7 | 4.8 / 35.6 | 7.4 | 1.7 / 1.8 |
 | sf6937 | 26.57 | 149.97 | 5.6 | 8.8 / 132.3 | 15 | 8.7 / 9.4 |
 | large10k | 38.83 | 146.20 | 3.8 | 5.2 / 113.2 | 22 | 25.4 / 24.4 |
-
-P34U is still running.
+| P34U | 217.25 | 856.12 | 3.9 | 24.2 / 653.4 | 27 | 152.2 / 153.8 |
 
 ## Questions and controls
 
