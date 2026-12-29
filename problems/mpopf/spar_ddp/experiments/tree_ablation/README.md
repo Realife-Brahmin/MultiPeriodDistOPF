@@ -3,6 +3,13 @@
 This is an **experimental diagnostic**, not a replacement for the validated
 October 16 paper campaign. Never copy these results into the paper automatically.
 
+> **2026-12-29: superseded.** The generic arm measured here was slower than it had to be: it also
+> solved for the energy rows (half of the columns, all zero), one column at a time, with a new
+> ordering every pass. The October ratios (6.9 on med2522, 10.9 on large10k) therefore overstate the
+> gain and are out of the paper. The rerun has lossy batteries, the stronger generic solver and all
+> six systems at T=96: arms `ddp-umf` and `ddp-umf-mkl` of
+> `experiments/scaling_effort_nov16/kamiak/campaign_job.sh`.
+
 ## Questions and controls
 
 1. **Topology-specific gain:** radial elimination versus generic sparse UMFPACK
