@@ -297,6 +297,11 @@ same and the objective agrees to 15 digits. MA97 does not gain: its three OpenBL
 to 268.9 s. MA57 is about 5% faster, across different nodes. On ieee123 at `T=24` neither method
 gains (0.27 to 0.36 s for all six arms).
 
+At `T=288` over the campaign (medians of two repeats or more, OpenBLAS to MKL): DDP med3980 31.8 to
+29.5 s, sf6937 68.1 to 65.6 s, large10k 113.5 to 94.4 s; MA97 301.8 to 297.6, 448.4 to 455.4 and 266.7
+to 263.0 s; MA57 328.5 to 294.9, 498.9 to 462.2 and 408.5 to 381.6 s. DDP gains more the more
+batteries there are. MA57 gains 7 to 10% and becomes the fastest Ipopt arm on med3980.
+
 Rule for the campaign: run both libraries for every method, keep every run in `runs.csv`, and
 compare the fastest DDP arm with the fastest Ipopt arm. Jobs `*_mkl` add the MKL arms to the cases
 first run with OpenBLAS only; the `*_low` and `p34u_144` jobs run all six arms on one node.
