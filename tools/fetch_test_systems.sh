@@ -36,17 +36,18 @@ if [ ! -d "$DEST/ieee8500_3subs" ]; then
     echo "got $DEST/ieee8500_3subs"
 fi
 
-# 3. NREL SMART-DS v1.0, San Francisco sub-region P1U, base_timeseries OpenDSS, from the public
-#    OEDI bucket over plain HTTPS (the listing has fewer than 1000 keys, so one page).
+# 3. NREL SMART-DS v1.0, San Francisco sub-regions P1U and P34U, base_timeseries OpenDSS, from the public
+#    OEDI bucket over plain HTTPS (each listing has fewer than 1000 keys, so one page).
 S3=https://oedi-data-lake.s3.amazonaws.com
-PFX=SMART-DS/v1.0/2018/SFO/P1U/scenarios/base_timeseries/opendss
-if [ ! -d "$DEST/smartds_sfo_p1u" ]; then
-    mkdir -p "$DEST/smartds_sfo_p1u"
+for R in P1U P34U; do
+    PFX=SMART-DS/v1.0/2018/SFO/$R/scenarios/base_timeseries/opendss; OUT="$DEST/smartds_sfo_$(echo $R | tr 'A-Z' 'a-z')"
+    [ -d "$OUT" ] && { echo "skip $OUT (exists)"; continue; }
+    mkdir -p "$OUT"
     curl -sf "$S3/?list-type=2&prefix=$PFX/&max-keys=1000" | grep -o "<Key>[^<]*</Key>" | sed 's/<Key>//; s/<\/Key>//' |
     while read -r k; do
         rel=${k#"$PFX"/}; [ -z "$rel" ] && continue
-        mkdir -p "$DEST/smartds_sfo_p1u/$(dirname "$rel")"
-        curl -sfL "$S3/$k" -o "$DEST/smartds_sfo_p1u/$rel" || echo "FAILED $k"
+        mkdir -p "$OUT/$(dirname "$rel")"
+        curl -sfL "$S3/$k" -o "$OUT/$rel" || echo "FAILED $k"
     done
-    echo "got $DEST/smartds_sfo_p1u ($(find "$DEST/smartds_sfo_p1u" -type f | wc -l) files)"
-fi
+    echo "got $OUT ($(find "$OUT" -type f | wc -l) files)"
+done

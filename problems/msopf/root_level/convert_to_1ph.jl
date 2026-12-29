@@ -87,6 +87,11 @@ const SYSTEMS = Dict(
     # larger deck with them is welcome), as ieee9500xf: DERs as in smartds_p1u (same seed, same MV buses).
     "smartds_p1u_xf" => (; master = joinpath(TS, "smartds_sfo_p1u", "Master.dss"), base_kV = 12.47, seed = 2018, skip = nothing, drop_loads = nothing,
                           flat_shapes = joinpath(TS, "smartds_sfo_p1u", "LoadShapes.dss"), secondary = true, p1u_variants = true, smartds_peak = true),
+    # Sub-region P34U with its service transformers (user, 2026-12-28): eight substations and eleven substation
+    # transformers on one 69 kV network, larger than large10k. SPAR-DDP feeds them from one supply bus
+    # (smartds_p34u_xf_common_1ph). Loads at its own peak hour (day 190, 16:00).
+    "smartds_p34u_xf" => (; master = joinpath(TS, "smartds_sfo_p34u", "Master.dss"), base_kV = 12.47, seed = 2034, skip = nothing, drop_loads = nothing,
+                           flat_shapes = joinpath(TS, "smartds_sfo_p34u", "LoadShapes.dss"), secondary = true, smartds_peak = true),
     # Each of P1U's four substations on its own (each is a separately published deck with its own 69 kV source;
     # hs0 has two substation transformers, so its deck has two sources). Our own DERs by the usual rule.
     [("smartds_p1u_hs$k" => (; master = joinpath(TS, "smartds_sfo_p1u", "p1uhs$(k)_1247", "Master.dss"), base_kV = 12.47, seed = 20180 + k,
@@ -122,12 +127,12 @@ end
 """
 SMART-DS load scale: each load's factor (by lowercase name), its substation's customer power at the dataset's
 peak hour over that substation's nominal kW. `nothing` for other systems. A region master scales by the
-substation folders (p1uhs*_1247) under it; a substation's own master by its own analysis.
+substation folders (p*uhs*_1247) under it; a substation's own master by its own analysis.
 """
 function peak_scale(cfg)
     get(cfg, :smartds_peak, false) || return nothing
     top = dirname(cfg.master)
-    subs = filter(d -> occursin(r"^p1uhs\d_1247$", d) && isdir(joinpath(top, d)), readdir(top))
+    subs = filter(d -> occursin(r"^p\d+uhs\d+_1247$", d) && isdir(joinpath(top, d)), readdir(top))
     dirs = isempty(subs) ? [top] : joinpath.(top, subs)
     scale = Dict{String,Float64}(); hour = Set{Tuple{String,String}}()
     for d in dirs
