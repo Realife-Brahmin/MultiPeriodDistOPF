@@ -213,3 +213,34 @@ On the old decks DDP took 108 and 128 and Ipopt 108 and 102. All six dispatches 
 OpenDSS check with its own battery energies. Voltages: `idle_day_voltages.jl` (our
 sweep, every hour) and `idle_voltages_opendss.jl`; logs in `local_309/common_source_T24/`.
 med2522's idle voltage also falls to 0.881; its deck is unchanged.
+
+## Start and step rule for the lossy campaign (2026-12-28)
+
+Start (`price_start.jl` level 3, `BATTERY_START=0.45`): the import price at every bus,
+the worth of losses on the cones, batteries near the middle of their power range with
+their bound multipliers at mu / slack. `T=24` iterations, common step, tolerance 1e-5:
+
+| | before | level 1 | level 2 | level 3 |
+|---|---|---|---|---|
+| ieee123 | 25 | 25 | 25 | 20 |
+| med2522 | 55 | 55 | 55 | 52 |
+| med3980 | 65 | 57 | 54 | 54 |
+| sf6937 | 47 | 45 | 45 | 43 |
+
+Ipopt with the same battery start: 19, 49, 55, 42 (21, 48, 55, 45 before); with
+`bound_mult_init_method=mu-based` 19, 55, 52, 41, so it keeps its default.
+
+Step rule, `T=288`, both on one node, tolerance 1e-6, one repeat, seconds (iterations):
+
+| | common step (0) | capped step (3) |
+|---|---|---|
+| med2522 | 32.3 (77) | 32.2 (75) |
+| med3980 | 40.5 (75) | 31.3 (56) |
+| sf6937 | 87.9 (62) | 65.9 (46) |
+| large10k | 107.1 (18) | 113.5 (21) |
+
+Rule 3 it is. On sf6937 it stops one barrier value earlier (its scaled complementarity
+falls just under 1e-6), with an objective 3e-5 higher; to 0.1% the times are 80.0 and
+62.6 s. These jobs lacked `sequential_dss.jl`, so the replay with OpenDSS's own energies
+did not run in them (the snapshot check passed); `campaign_job.sh` now refuses to start
+without it. Logs in `kamiak/rule_start3_dec28/`, `local_309/price_start_T24/`.

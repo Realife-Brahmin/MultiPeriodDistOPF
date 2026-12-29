@@ -1,0 +1,3 @@
+FAILED: see problems/mpopf/spar_ddp/results/opendss_check/parsim_smartds_p1u_xf_common_1ph_T288_paired_camp_32330642_ddp-s3_r1.chrono.stderr
+OPENDSS_SUMMARY parsim_smartds_p1u_xf_common_1ph_T288_paired_camp_32330642_ddp-s3_r1 | voltage: largest difference 9.12e-06 pu | OpenDSS range 1.0027-1.0491 pu (optimizer lowest 1.0027) | below limit: 0 of 1996416 bus-periods, worst 0.00e+00 pu | above limit: 0, worst 0.00e+00 pu (tolerance 1e-04)
+[18:43:21] smartds_p1u_xf_common_1ph T=288 paired camp_32330642_ddp-s3_r1: solve complete: 65.880 s, iterations=46, status=0 | FilterDDP objective=66129.135580827889 | paired passes 0, procs passes 55, reuse passes 0, worst scan error 
