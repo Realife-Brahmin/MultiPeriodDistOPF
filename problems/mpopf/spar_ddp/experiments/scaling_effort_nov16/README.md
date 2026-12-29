@@ -244,3 +244,23 @@ falls just under 1e-6), with an objective 3e-5 higher; to 0.1% the times are 80.
 62.6 s. These jobs lacked `sequential_dss.jl`, so the replay with OpenDSS's own energies
 did not run in them (the snapshot check passed); `campaign_job.sh` now refuses to start
 without it. Logs in `kamiak/rule_start3_dec28/`, `local_309/price_start_T24/`.
+
+## A larger system: SMART-DS P34U (2026-12-28)
+
+`test_networks/smartds_p34u_xf_common_1ph`: NREL SMART-DS v1.0, San Francisco sub-region
+P34U (the source files are fetched by `tools/fetch_test_systems.sh`, not kept here), turned
+into the single-phase format by `problems/msopf/root_level/convert_to_1ph.jl
+smartds_p34u_xf` and fed from one supply point like the med3980 and sf6937 decks. 14,953
+buses (large10k has 10,320), 5,899 loads, 33.3 MW per phase at the dataset's own peak hour,
+906 batteries and 906 PV units on 302 shared buses, each fleet 40% of the load. Radial,
+every tie open. gamma 1.79e4, C_B 1.0e-3 by the usual rules.
+
+Power flow with batteries idle: with all 52 capacitor banks always in service, as the
+converter writes them, the voltage reaches 1.084 pu on the three small substations. The
+original opens a bank above 125 V (1.0417 pu); `capacitors_in_service.jl` applies that rule
+over the idle day and leaves 34 banks (59% of the kvar). Then 0.997 to 1.050 pu over the
+day, and 0.993 to 1.050 pu in OpenDSS at full load without PV: no bus outside the limits.
+
+med2522 for comparison: its idle power flow converges but some bus is below 0.95 pu in all
+24 hours (lowest 0.881, up to 1,777 of 2,522 buses). Its optimal dispatches are inside the
+limits because the PV inverters supply reactive power.

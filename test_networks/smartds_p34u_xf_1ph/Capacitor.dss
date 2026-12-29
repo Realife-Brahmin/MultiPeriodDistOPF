@@ -1,0 +1,56 @@
+! smartds_p34u_xf_1ph: single-phase per-phase equivalent of test_networks\sources\smartds_sfo_p34u\Master.dss (unmodified original).
+! Written by problems/msopf/root_level/convert_to_1ph.jl -- do not edit by hand.
+! The original's capacitor banks as fixed shunts, always in service (the original switches them by CapControl):
+! per-phase equivalent of the rated susceptance (kvar / 3, referred to the base voltage), banks on one bus combined.
+New Capacitor.C_p34udt104 Phases=1 Bus1=p34udt104.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt1372 Phases=1 Bus1=p34udt1372.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt157 Phases=1 Bus1=p34udt157.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt1598 Phases=1 Bus1=p34udt1598.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34udt1737 Phases=1 Bus1=p34udt1737.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt1761 Phases=1 Bus1=p34udt1761.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34udt2033 Phases=1 Bus1=p34udt2033.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt2049 Phases=1 Bus1=p34udt2049.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt2132 Phases=1 Bus1=p34udt2132.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34udt2138 Phases=1 Bus1=p34udt2138.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt2469 Phases=1 Bus1=p34udt2469.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt2471 Phases=1 Bus1=p34udt2471.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt2475 Phases=1 Bus1=p34udt2475.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt2506 Phases=1 Bus1=p34udt2506.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt2507 Phases=1 Bus1=p34udt2507.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt2790 Phases=1 Bus1=p34udt2790.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34udt2831 Phases=1 Bus1=p34udt2831.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt3023 Phases=1 Bus1=p34udt3023.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt310 Phases=1 Bus1=p34udt310.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt3341 Phases=1 Bus1=p34udt3341.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt3342 Phases=1 Bus1=p34udt3342.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt3380 Phases=1 Bus1=p34udt3380.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt3422 Phases=1 Bus1=p34udt3422.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt3449 Phases=1 Bus1=p34udt3449.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt3730 Phases=1 Bus1=p34udt3730.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt3910 Phases=1 Bus1=p34udt3910.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt3981 Phases=1 Bus1=p34udt3981.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt4019 Phases=1 Bus1=p34udt4019.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34udt4318 Phases=1 Bus1=p34udt4318.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt4502 Phases=1 Bus1=p34udt4502.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt4595 Phases=1 Bus1=p34udt4595.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34udt4619 Phases=1 Bus1=p34udt4619.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt4981 Phases=1 Bus1=p34udt4981.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5026 Phases=1 Bus1=p34udt5026.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5140 Phases=1 Bus1=p34udt5140.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt52 Phases=1 Bus1=p34udt52.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5411 Phases=1 Bus1=p34udt5411.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5495 Phases=1 Bus1=p34udt5495.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5623 Phases=1 Bus1=p34udt5623.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5770 Phases=1 Bus1=p34udt5770.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5771 Phases=1 Bus1=p34udt5771.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt5786 Phases=1 Bus1=p34udt5786.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt5798 Phases=1 Bus1=p34udt5798.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34udt5802 Phases=1 Bus1=p34udt5802.1 kV=7.1996 kvar=200 conn=wye
+New Capacitor.C_p34udt5885 Phases=1 Bus1=p34udt5885.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34umv1 Phases=1 Bus1=p34umv1.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34umv2 Phases=1 Bus1=p34umv2.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34umv3 Phases=1 Bus1=p34umv3.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34umv4 Phases=1 Bus1=p34umv4.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34umv5 Phases=1 Bus1=p34umv5.1 kV=7.1996 kvar=100 conn=wye
+New Capacitor.C_p34umv8 Phases=1 Bus1=p34umv8.1 kV=7.1996 kvar=150 conn=wye
+New Capacitor.C_p34umv9 Phases=1 Bus1=p34umv9.1 kV=7.1996 kvar=100 conn=wye

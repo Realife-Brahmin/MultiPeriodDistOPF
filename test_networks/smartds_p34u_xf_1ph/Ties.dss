@@ -1,0 +1,55 @@
+! smartds_p34u_xf_1ph: single-phase per-phase equivalent of test_networks\sources\smartds_sfo_p34u\Master.dss (unmodified original).
+! Written by problems/msopf/root_level/convert_to_1ph.jl -- do not edit by hand.
+! The original's normally-open switches, disabled. Close one with Line.<name>.enabled=true. A switch is
+! 1e-3 + j1e-3 ohm, as the other decks' shortest lines; a tie cable with an open switch at each end
+! (tie_<switch>) is one line with both switches and the cable in series, its middle buses left out.
+New Line.sb10_p34uhs3_1247_308 Phases=1 Bus1=sb10_p34uhs3_1247_bus_10_6.1 Bus2=sb10_p34uhs3_1247_bus_10_7.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb10_p34uhs3_1247_309 Phases=1 Bus1=sb10_p34uhs3_1247_bus_10_4.1 Bus2=sb10_p34uhs3_1247_bus_10_5.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2311-p34udt3641_p34u_15772 Phases=1 Bus1=p34udt3641.1 Bus2=p34udt2311-p34udt3641x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt1187-p34udt5649_p34u_15782 Phases=1 Bus1=p34udt1187.1 Bus2=p34udt1187-p34udt5649x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt1766-p34udt3131_p34u_15791 Phases=1 Bus1=p34udt3131.1 Bus2=p34udt1766-p34udt3131x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt3705-p34udt3710_p34u_15802 Phases=1 Bus1=p34udt3705.1 Bus2=p34udt3705-p34udt3710x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2028-p34udt2365_p34u_15783 Phases=1 Bus1=p34udt2028.1 Bus2=p34udt2028-p34udt2365x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt27-p34udt2975_p34u_15792 Phases=1 Bus1=p34udt27.1 Bus2=p34udt27-p34udt2975x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt1763-p34udt1765_p34u_15773 Phases=1 Bus1=p34udt1765.1 Bus2=p34udt1763-p34udt1765x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt1741-p34udt1742_p34u_15777 Phases=1 Bus1=p34udt1741.1 Bus2=p34udt1741-p34udt1742x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb9_p34uhs2_1247_267 Phases=1 Bus1=sb9_p34uhs2_1247_bus_9_3.1 Bus2=sb9_p34uhs2_1247_bus_9_4.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt5210-p34udt5215_p34u_15774 Phases=1 Bus1=p34udt5215.1 Bus2=p34udt5210-p34udt5215x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2631-p34udt5596_p34u_15785 Phases=1 Bus1=p34udt2631.1 Bus2=p34udt2631-p34udt5596x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt1757-p34udt1762_p34u_15787 Phases=1 Bus1=p34udt1757.1 Bus2=p34udt1757-p34udt1762x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb10_p34uhs1_1247_308 Phases=1 Bus1=sb10_p34uhs1_1247_bus_10_6.1 Bus2=sb10_p34uhs1_1247_bus_10_7.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb10_p34uhs1_1247_309 Phases=1 Bus1=sb10_p34uhs1_1247_bus_10_4.1 Bus2=sb10_p34uhs1_1247_bus_10_5.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt3347-p34udt5045_p34u_15781 Phases=1 Bus1=p34udt3347.1 Bus2=p34udt3347-p34udt5045x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2692-p34udt5646_p34u_15796 Phases=1 Bus1=p34udt2692.1 Bus2=p34udt2692-p34udt5646x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2187-p34udt5625_p34u_15786 Phases=1 Bus1=p34udt5625.1 Bus2=p34udt2187-p34udt5625x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2074-p34udt2639_p34u_15776 Phases=1 Bus1=p34udt2074.1 Bus2=p34udt2074-p34udt2639x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt3446-p34udt3473_p34u_15790 Phases=1 Bus1=p34udt3446.1 Bus2=p34udt3446-p34udt3473x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2135-p34udt2169_p34u_15794 Phases=1 Bus1=p34udt2169.1 Bus2=p34udt2135-p34udt2169x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_225 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_3.1 Bus2=sb7_p34uhs4_1247_bus_7_10.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_221 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_3.1 Bus2=sb7_p34uhs4_1247_bus_7_9.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_244 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_4.1 Bus2=sb7_p34uhs4_1247_bus_7_7.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_248 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_4.1 Bus2=sb7_p34uhs4_1247_bus_7_8.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_229 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_3.1 Bus2=sb7_p34uhs4_1247_bus_7_5.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_234 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_4.1 Bus2=sb7_p34uhs4_1247_bus_7_11.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_238 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_4.1 Bus2=sb7_p34uhs4_1247_bus_7_12.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_233 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_3.1 Bus2=sb7_p34uhs4_1247_bus_7_6.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb7_p34uhs4_1247_252 Phases=1 Bus1=sb7_p34uhs4_1247_bus_7_3.1 Bus2=sb7_p34uhs4_1247_bus_7_4.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt5423-p34udt5426_p34u_15771 Phases=1 Bus1=p34udt5423.1 Bus2=p34udt5423-p34udt5426x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt305-p34udt308_p34u_15779 Phases=1 Bus1=p34udt305.1 Bus2=p34udt305-p34udt308x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt4348-p34udt4351_p34u_15803 Phases=1 Bus1=p34udt4348.1 Bus2=p34udt4348-p34udt4351x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt3180-p34udt4958_p34u_15780 Phases=1 Bus1=p34udt4958.1 Bus2=p34udt3180-p34udt4958x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt2471-p34udt2472_p34u_15801 Phases=1 Bus1=p34udt2471.1 Bus2=p34udt2471-p34udt2472x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb8_p34uhs5_1247_36 Phases=1 Bus1=sb8_p34uhs5_1247_bus_8_1.1 Bus2=sb8_p34uhs5_1247_bus_8_2.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb8_p34uhs5_1247_45 Phases=1 Bus1=sb8_p34uhs5_1247_bus_8_1.1 Bus2=sb8_p34uhs5_1247_bus_8_3.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt5359-p34udt5360_p34u_15778 Phases=1 Bus1=p34udt5360.1 Bus2=p34udt5359-p34udt5360xxx.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb9_p34uhs6_1247_267 Phases=1 Bus1=sb9_p34uhs6_1247_bus_9_3.1 Bus2=sb9_p34uhs6_1247_bus_9_4.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt5744-p34udt5886_p34u_15795 Phases=1 Bus1=p34udt5886.1 Bus2=p34udt5744-p34udt5886x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt5767-p34udt5768_p34u_15793 Phases=1 Bus1=p34udt5767.1 Bus2=p34udt5767-p34udt5768x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt4160-p34udt5531_p34u_15804 Phases=1 Bus1=p34udt4160.1 Bus2=p34udt4160-p34udt5531x.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb8_p34uhs7_1247_36 Phases=1 Bus1=sb8_p34uhs7_1247_bus_8_1.1 Bus2=sb8_p34uhs7_1247_bus_8_2.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.sb8_p34uhs7_1247_45 Phases=1 Bus1=sb8_p34uhs7_1247_bus_8_1.1 Bus2=sb8_p34uhs7_1247_bus_8_3.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt1352-p34udt1363_p34u_15775 Phases=1 Bus1=p34udt1363.1 Bus2=p34udt1352-p34udt1363xx.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.elbswitch_r_p34udt1360-p34udt3737_p34u_15784 Phases=1 Bus1=p34udt3737.1 Bus2=p34udt1360-p34udt3737xx.1 r1=0.001 x1=0.001 c1=0 c0=0 length=1 units=none enabled=false
+New Line.tie_padswitch_r_p34udt2372-p34udt2460_p34u_15797 Phases=1 Bus1=p34udt2372.1 Bus2=p34udt2460.1 r1=0.0098535 x1=0.0247328 c1=0 c0=0 length=1 units=none enabled=false
+New Line.tie_padswitch_r_p34udt2457-p34udt2458_p34u_15799 Phases=1 Bus1=p34udt2458.1 Bus2=p34udt2457.1 r1=0.0156273 x1=0.0414456 c1=0 c0=0 length=1 units=none enabled=false
+New Line.tie_padswitch_r_p34udt2271-p34udt2584_p34u_15788 Phases=1 Bus1=p34udt2271.1 Bus2=p34udt2584.1 r1=0.0253751 x1=0.0696617 c1=0 c0=0 length=1 units=none enabled=false

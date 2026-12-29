@@ -35,6 +35,8 @@ const GAMMA_TERMINAL_BY_SYSTEM = Dict(
     # Common-source decks, 2026-12-28 (med3980's fleet unchanged; sf6937 at full load, 0.054819 p.u.h)
     "ieee9500xf_common_1ph"     => 3.02e4,
     "smartds_p1u_xf_common_1ph" => 1.28e4,
+    # SMART-DS P34U, 2026-12-28 (median B_R 0.039196 p.u.h)
+    "smartds_p34u_xf_common_1ph" => 1.79e4,
 )
 
 # Battery power penalty C_B -- per-system, one number each (user, 2026-09-26).
@@ -58,6 +60,7 @@ const CB_BY_SYSTEM = Dict(
     "smartds_p1u_xf_sub1_1ph" => 1.2e-3,
     "ieee9500xf_common_1ph"     => 1.7e-3,
     "smartds_p1u_xf_common_1ph" => 7.3e-4,    # median P_rated 13.705 kW
+    "smartds_p34u_xf_common_1ph" => 1.0e-3,   # median P_rated 9.799 kW
 )
 
 """C_B from a REDUCED_CB setting: a number, or "system" for CB_BY_SYSTEM."""
@@ -79,6 +82,7 @@ const NEAR_OPT_PRIMAL_BY_SYSTEM = Dict(
     "smartds_p1u_xf_sub1_1ph" => 1e-5,    # sf6937
     "ieee9500xf_common_1ph"     => 1e-5,
     "smartds_p1u_xf_common_1ph" => 1e-5,
+    "smartds_p34u_xf_common_1ph" => 1e-5,
 )
 
 """True when the soft terminal SOC penalty is on (TERMINAL_SOC_SOFT=1).
