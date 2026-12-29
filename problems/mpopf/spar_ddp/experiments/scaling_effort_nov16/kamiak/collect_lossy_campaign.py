@@ -31,7 +31,7 @@ for job in sorted(src.glob("*/jobs/*/summary.txt")):
     dest = out / name; dest.mkdir(parents=True, exist_ok=True)
     (dest / "base_commit.txt").write_text(commit + "\n")
     for f in d.iterdir():
-        r = re.search(r"_(ddp|ma57|ma97)_(r\d+)", f.name)
+        r = re.search(r"_((?:ddp|ma57|ma97)(?:-[a-z0-9]+)?)_(r\d+)", f.name)
         if r:                                              # a solve's own file: only once that solve has ended
             t = re.search(r"_(T\d+)_", f.name)
             if not any(a == r[1] and p == r[2] and (t is None or t[1] == q) for q, a, p in done): continue

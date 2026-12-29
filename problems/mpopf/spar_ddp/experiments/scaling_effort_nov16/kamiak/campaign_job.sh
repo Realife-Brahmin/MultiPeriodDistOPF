@@ -15,6 +15,8 @@
 # DDP_RIGHT=1: right-sided merge kernel; DDP_LEND=n: up to n BLAS threads a merge, on
 # the cores of idle workers (procs_pass.jl); defaults 1 and 8. An arm "ddp-r<0|1>l<n>"
 # sets both and an arm "ddp-s<k>" the step rule, to compare them on one node.
+# An arm with "-mkl" (ddp-mkl, ma57-mkl, ma97-mkl) does its dense matrix work with Intel MKL
+# instead of OpenBLAS: DDP through FILTERDDP_BLAS_LIB, the HSL solvers by preloading it.
 # Start, both solvers: power flow with the batteries at BATTERY_START (0.45) of their
 # rating both ways, net storage power zero. DDP_START (3): its starting prices and
 # battery-bound multipliers (price_start.jl); Ipopt estimates its own.
@@ -43,6 +45,7 @@ mkdir -p $R/network_filterddp $R/parallel_in_time/logs $R/opendss_check $R/kkt_o
 export REDUCED_PROFILE=periodic REDUCED_CB=system TERMINAL_SOC_SOFT=1
 export BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} BATTERY_START=${BATTERY_START:-0.45}
 TOL=1e-6
+MKL=/opt/apps/intel/25.0/mkl/2025.0/lib/intel64; IOMP=/opt/apps/intel/25.0/compiler/2025.0/lib
 REV=$(echo $ARMS | tr ' ' '\n' | tac | tr '\n' ' ')
 for T in $TS; do
   D=$R/network_filterddp/network_data_${SYS}_T${T}_periodic.jls
@@ -58,19 +61,21 @@ for T in $TS; do
       echo "BEGIN T=$T arm=$A repeat=$REP $(date -Is)" >> "$M/summary.txt"; t0=$(date +%s)
       if [ "${A%%-*}" = ddp ]; then
         RIGHT=${DDP_RIGHT:-1}; LEND=${DDP_LEND:-8}; SPLIT=${DDP_SPLIT:-3}
+        BL=(); [ "$A" = ddp-mkl ] && BL=(FILTERDDP_BLAS_LIB=$MKL/libmkl_rt.so MKL_THREADING_LAYER=INTEL LD_LIBRARY_PATH=$MKL:$IOMP:${LD_LIBRARY_PATH:-})
         case $A in ddp-r?l*) RIGHT=${A#ddp-r}; RIGHT=${RIGHT%%l*}; LEND=${A##*l};; ddp-s?) SPLIT=${A#ddp-s};; esac
         FILTERDDP_PAIRED_RIGHT=$RIGHT FILTERDDP_PROCS_LEND=$LEND FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
         FILTERDDP_SPLIT_STEP=$SPLIT FILTERDDP_PRICE_START=${DDP_START:-3} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
-          PAIRED_WARMUP=full PAIRED_TOL=$TOL bash $P/examples/power_system/run_paired.sh "$SYS" "$T" procs "$tag" > "$M/run_T${T}_${A}_r$REP.out" 2>&1
+          PAIRED_WARMUP=full PAIRED_TOL=$TOL env "${BL[@]}" bash $P/examples/power_system/run_paired.sh "$SYS" "$T" procs "$tag" > "$M/run_T${T}_${A}_r$REP.out" 2>&1
         L=$R/parallel_in_time/logs/fddp_${SYS}_T${T}_paired_${tag}.log; O=$R/opendss_check/parsim_${SYS}_T${T}_paired_${tag}.log
         RES="$(grep -E 'solve complete' "$L" | tail -1) | $(grep -oE 'FilterDDP objective=[-0-9.eE+]+ max_equality_residual=[0-9.eE+-]+' "$L")"
       else
-        if [ "$A" = ma97 ]; then lib=$HOME/opt/hsl-private/install/hsl_ma97-2.8.1-metis-openmp/lib/libhsl_ma97.so; extra=ma97_order=amd
+        PL=(); [ "$A" != "${A%-mkl}" ] && PL=(LD_LIBRARY_PATH=$MKL:${LD_LIBRARY_PATH:-} "LD_PRELOAD=$MKL/libmkl_core.so.2 $MKL/libmkl_sequential.so.2 $MKL/libmkl_gf_lp64.so.2")
+        if [ "${A%-mkl}" = ma97 ]; then lib=$HOME/opt/hsl-private/install/hsl_ma97-2.8.1-metis-openmp/lib/libhsl_ma97.so; extra=ma97_order=amd
         else lib=$HOME/opt/hsl-private/install/ma57-3.11.3-metis/lib/libma57.so; extra=ma57_pivot_order=2; fi
         L=$M/ipopt_T${T}_${A}_r$REP.log; SOL=$M/sol_T${T}_${A}_r$REP.jls
         IPOPT_SCREEN=substation,vupper,ell,psubs IPOPT_LOADFLOW_START=1 IPOPT_MATCH_DDP_START=1 IPOPT_TRACE=1 IPOPT_WARMUP=full \
-          IPOPT_EXTRA_OPTIONS="linear_solver=$A;hsllib=$lib;linear_system_scaling=none;tol=1e-6;mu_strategy=monotone;inf_pr_output=original;$extra${IPOPT_START:+;$IPOPT_START}" \
-          IPOPT_SAVE_DISPATCH=$SOL julia --startup-file=no --project=$P $P/examples/power_system/centralized_ipopt_matched.jl "$SYS" "$T" "$M/ipopt_T${T}_${A}_r${REP}_internal.log" > "$L" 2>&1
+          IPOPT_EXTRA_OPTIONS="linear_solver=${A%-mkl};hsllib=$lib;linear_system_scaling=none;tol=1e-6;mu_strategy=monotone;inf_pr_output=original;$extra${IPOPT_START:+;$IPOPT_START}" \
+          IPOPT_SAVE_DISPATCH=$SOL env "${PL[@]}" julia --startup-file=no --project=$P $P/examples/power_system/centralized_ipopt_matched.jl "$SYS" "$T" "$M/ipopt_T${T}_${A}_r${REP}_internal.log" > "$L" 2>&1
         bash $P/examples/power_system/run_opendss_check.sh "$SYS" "$T" "$SOL" "$tag" > "$M/opendss_T${T}_${A}_r$REP.out" 2>&1
         rm -f "$SOL"; O=$R/opendss_check/$tag.log
         RES="$(grep -oE 'status=[A-Z_]+ iterations=[0-9]+ objective=[-0-9.eE+]+ solve_time_s=[0-9.]+' "$L" | head -1)"
