@@ -29,3 +29,7 @@ END T=96 arm=ddp repeat=1 wall=482s | solve complete: 47.985 s, iterations=16, s
 BEGIN T=96 arm=ma97 repeat=1 2026-12-29T05:13:21-08:00
 END T=96 arm=ma97 repeat=1 wall=373s | status=LOCALLY_SOLVED iterations=17 objective=2729200.865538910031 solve_time_s=74.374 | charge_and_discharge_max_kw=5.818e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
 BEGIN T=96 arm=ma97-mkl repeat=1 2026-12-29T05:19:34-08:00
+END T=96 arm=ma97-mkl repeat=1 wall=381s | status=LOCALLY_SOLVED iterations=17 objective=2729200.865538910031 solve_time_s=78.487 | charge_and_discharge_max_kw=5.818e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ma57 repeat=1 2026-12-29T05:25:55-08:00
+END T=96 arm=ma57 repeat=1 wall=403s | status=LOCALLY_SOLVED iterations=17 objective=2729200.865538910031 solve_time_s=89.009 | charge_and_discharge_max_kw=5.818e-05 battery_periods=0 | below limit: 0 of 990720 above limit: 0 execution=pass 
+BEGIN T=96 arm=ma57-mkl repeat=1 2026-12-29T05:32:38-08:00
