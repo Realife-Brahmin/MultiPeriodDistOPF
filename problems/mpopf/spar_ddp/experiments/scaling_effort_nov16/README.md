@@ -300,3 +300,15 @@ gains (0.27 to 0.36 s for all six arms).
 Rule for the campaign: run both libraries for every method, keep every run in `runs.csv`, and
 compare the fastest DDP arm with the fastest Ipopt arm. Jobs `*_mkl` add the MKL arms to the cases
 first run with OpenBLAS only; the `*_low` and `p34u_144` jobs run all six arms on one node.
+
+## Power-flow start: same numbers, 40 to 75 times faster (2026-12-28)
+
+Both solvers start from one power flow per period. At `T=288` in the campaign it took DDP 23 s on
+med3980, 40 s on sf6937, 47 s on large10k and 101 s on P34U, and Ipopt 36, 62, 80 and 153 s. It is
+outside the reported solve times of both (`powerflow_init_s` in each log), so no ratio changes.
+
+`loadflow_start.jl` looked every bus up in the data's dictionaries at every sweep. It now reads the
+feeder into plain arrays once and sweeps over those, in the same order of arithmetic. On ieee123,
+med2522, med3980, sf6937 and P34U at `T=24` the start is identical to the last bit; measured locally,
+old to new: 0.042 to 0.002 s, 1.59 to 0.021 s, 2.39 to 0.031 s, 3.98 to 0.054 s, 10.4 to 0.27 s. Jobs
+submitted before this change keep the old code; report their start times as such.
