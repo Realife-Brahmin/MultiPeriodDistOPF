@@ -4,8 +4,8 @@
 # Only upper triangles of the symmetric blocks are kept up to date, all that the kernel reads.
 using CUDA, Printf, Statistics
 include(joinpath(@__DIR__, "elements.jl"))
-const BL = isdefined(CUDA, :CUBLAS) ? CUDA.CUBLAS : CUDA.cuBLAS
-const SO = isdefined(CUDA, :CUSOLVER) ? CUDA.CUSOLVER : CUDA.cuSOLVER
+const BL = isdefined(CUDA, :cuBLAS) ? CUDA.cuBLAS : CUDA.CUBLAS      # the new name first: the old one may warn
+const SO = isdefined(CUDA, :cuSOLVER) ? CUDA.cuSOLVER : CUDA.CUSOLVER
 dev(e) = Elem(CuArray(e.Maa), CuArray(e.Mab), CuArray(e.Mbb), CuArray(e.ma), CuArray(e.mb))
 fields(e) = (e.Maa, e.Mab, e.Mbb, e.ma, e.mb)
 send!(d, h) = foreach(copyto!, fields(d), fields(h))
