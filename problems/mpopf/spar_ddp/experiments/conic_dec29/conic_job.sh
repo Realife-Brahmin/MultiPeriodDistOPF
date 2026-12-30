@@ -52,7 +52,9 @@ for T in $TS; do
         homog) GOPT=BarHomogeneous=1;;
         dual) MOPT=MSK_IPAR_INTPNT_SOLVE_FORM=2;;
         lindep0) MOPT=MSK_IPAR_PRESOLVE_LINDEP_USE=0;;
-        objscale) SCALE=0.001;;
+        objscale) SCALE=0.001; GOPT=ObjScale=1000;;   # MOSEK by the driver, Gurobi by its own option
+        numeric1) GOPT=NumericFocus=1;;
+        numeric3) GOPT=NumericFocus=3;;
         *) echo "UNKNOWN_SETTING $A" >> "$M/summary.txt"; continue;;
       esac;; esac
       ENVDIR=$C/conic_env; EX=()
