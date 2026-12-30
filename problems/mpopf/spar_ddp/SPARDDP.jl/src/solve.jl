@@ -44,6 +44,7 @@ function solve!(solver::Solver{T, nx, nu, nc, nux, ncx,}) where {T, nx, nu, nc, 
     ni = (ocp.control_limits.nl + ocp.control_limits.nu) * ocp.N
     timing_diagnostic = get(ENV, "FILTERDDP_TIMING_DIAGNOSTIC", "0") == "1"
 
+    steps_at_μ = 0                 # accepted steps since the last change of the barrier parameter
     while data.k < options.max_iterations
         backward_start_ns = time_ns()
         # BACKWARD_PASS_HOOK[] (solver, ocp, traj, data, options) -> true if it did
@@ -78,7 +79,12 @@ function solve!(solver::Solver{T, nx, nu, nc, nux, ncx,}) where {T, nx, nu, nc, 
         opt_err_μ = max(data.dual_inf, data.cs_inf_μ, data.primal_inf)
         opt_err_0 = max(data.dual_inf, data.cs_inf_0, data.primal_inf)
 
-        if opt_err_0 < options.optimality_tolerance
+        # final_barrier: a barrier stage whose parameter is just under the tolerance passes this
+        # test before the last stage and leaves a looser solution than the other runs. So also
+        # ask for a step taken at the parameter's floor; opt_err_0 does not depend on μ, so
+        # lowering μ alone would pass at the same point.
+        if opt_err_0 < options.optimality_tolerance &&
+                (!options.final_barrier || (data.μ <= options.optimality_tolerance / 10.0 && steps_at_μ > 0))
             timing_diagnostic && @printf(
                 "FILTERDDP_ITER_TIMING iteration=%d barrier_iteration=%d backward_s=%.9f forward_s=0.000000000 total_s=%.9f outcome=converged step_size=%.9e backtracks=%d mu=%.9e\n",
                 data.k, data.j, backward_s, backward_s, data.step_size, data.l, data.μ)
@@ -98,6 +104,7 @@ function solve!(solver::Solver{T, nx, nu, nc, nux, ncx,}) where {T, nx, nu, nc, 
             end
             reset_filter!(data)
             data.j += 1
+            steps_at_μ = 0
             continue
         end
         
@@ -119,6 +126,7 @@ function solve!(solver::Solver{T, nx, nu, nc, nux, ncx,}) where {T, nx, nu, nc, 
         data.primal_1_curr = data.primal_1_next
         
         data.k += 1
+        steps_at_μ += 1
     end
     
     data.k == options.max_iterations && (data.status = 8)

@@ -1,6 +1,7 @@
 Base.@kwdef mutable struct Options{T}
     quasi_newton::Bool = false
     optimality_tolerance::T = 1.0e-8
+    final_barrier::Bool = false    # also require a step at the barrier parameter's floor, tolerance / 10
     max_iterations::Int = 1000
     reset_cache::Bool = true
     verbose = false

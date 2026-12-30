@@ -610,10 +610,11 @@ for (name, key) in (("FILTERDDP_MU_INIT", :μ_init), ("FILTERDDP_KAPPA_MU", :κ_
     haskey(ENV, name) && (barrier_options[key] = parse(Float64, ENV[name]))
 end
 solver = Solver(ocp; options=Options{Float64}(; verbose=!quiet,
-    optimality_tolerance=optimality_tolerance, max_iterations=max_iterations, barrier_options...))
+    optimality_tolerance=optimality_tolerance, max_iterations=max_iterations,
+    final_barrier=get(ENV, "FILTERDDP_FINAL_BARRIER", "0") == "1", barrier_options...))
 @printf("optimality_tolerance=%.3e max_iterations=%d\n", optimality_tolerance, max_iterations)
-@printf("BARRIER_OPTIONS mu_init=%g kappa_mu=%g theta_mu=%g kappa_eps=%g\n", solver.options.μ_init,
-        solver.options.κ_μ, solver.options.θ_μ, solver.options.κ_ϵ)
+@printf("BARRIER_OPTIONS mu_init=%g kappa_mu=%g theta_mu=%g kappa_eps=%g final_barrier=%d\n", solver.options.μ_init,
+        solver.options.κ_μ, solver.options.θ_μ, solver.options.κ_ϵ, solver.options.final_barrier)
 @printf("Solver construction complete: %.3f s\n", time()-t_solver)
 mode == "solver" && exit()
 x0 = Float64[data[:B0_pu][j] for j in data[:Bset]]

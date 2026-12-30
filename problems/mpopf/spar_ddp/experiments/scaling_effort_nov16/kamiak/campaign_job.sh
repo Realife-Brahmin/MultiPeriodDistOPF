@@ -23,6 +23,8 @@
 # rating both ways, net storage power zero. DDP_START (3): its starting prices and
 # battery-bound multipliers (price_start.jl); Ipopt estimates its own.
 # Both solvers stop at 1e-6 on every system (until 2026-12-28 DDP at 1e-5 but for ieee123).
+# DDP_FINAL (1): DDP stops only after a step at the last barrier value, tolerance / 10. The
+# campaign of 2026-12-28 ran without it, and sf7k and sf15k at T=288 stopped one value early.
 # DDP_REPS=1 for a diagnostic of the iteration path (default 2, reportable runs).
 #   sbatch ... campaign_job.sh <system> "<T list>" "<arms: ddp ma57 ma97>"
 set -uo pipefail
@@ -40,7 +42,7 @@ unset NO_COLOR FORCE_COLOR OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINI
 M="$C/jobs/${SLURM_JOB_ID}_$SYS"; mkdir -p "$M"
 { date -Is; hostname; julia --version; lscpu; scontrol show job "$SLURM_JOB_ID"; } > "$M/hardware.txt"
 grep -q '6438Y+' "$M/hardware.txt" || { echo "WRONG_NODE"; exit 2; }
-echo "DDP_SPLIT=${DDP_SPLIT:-3} DDP_REPS=${DDP_REPS:-2} DDP_RIGHT=${DDP_RIGHT:-1} DDP_LEND=${DDP_LEND:-8} DDP_START=${DDP_START:-3} BATTERY_START=${BATTERY_START:-0.45} IPOPT_START=${IPOPT_START:-} TOL=1e-6 BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
+echo "DDP_SPLIT=${DDP_SPLIT:-3} DDP_REPS=${DDP_REPS:-2} DDP_RIGHT=${DDP_RIGHT:-1} DDP_LEND=${DDP_LEND:-8} DDP_START=${DDP_START:-3} DDP_FINAL=${DDP_FINAL:-1} BATTERY_START=${BATTERY_START:-0.45} IPOPT_START=${IPOPT_START:-} TOL=1e-6 BATTERY_EFFICIENCY=${BATTERY_EFFICIENCY:-0.95} base_commit=$(cat "$C/base_commit.txt" 2>/dev/null)" > "$M/settings.txt"
 squeue -h -w "$SLURMD_NODENAME" -t RUNNING,COMPLETING,SUSPENDED -o '%i %u %C' > "$M/node_jobs.txt"
 P=problems/mpopf/spar_ddp; R=$P/results
 mkdir -p $R/network_filterddp $R/parallel_in_time/logs $R/opendss_check $R/kkt_ordering/captures/solutions
@@ -67,10 +69,10 @@ for T in $TS; do
         case $A in ddp-umf*) BL+=(FILTERDDP_NETWORK_BACKEND=umfpack);; esac
         case $A in ddp-r?l*) RIGHT=${A#ddp-r}; RIGHT=${RIGHT%%l*}; LEND=${A##*l};; ddp-s?) SPLIT=${A#ddp-s};; esac
         FILTERDDP_PAIRED_RIGHT=$RIGHT FILTERDDP_PROCS_LEND=$LEND FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
-        FILTERDDP_SPLIT_STEP=$SPLIT FILTERDDP_PRICE_START=${DDP_START:-3} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
+        FILTERDDP_SPLIT_STEP=$SPLIT FILTERDDP_PRICE_START=${DDP_START:-3} FILTERDDP_FINAL_BARRIER=${DDP_FINAL:-1} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
           PAIRED_WARMUP=full PAIRED_TOL=$TOL env "${BL[@]}" bash $P/examples/power_system/run_paired.sh "$SYS" "$T" procs "$tag" > "$M/run_T${T}_${A}_r$REP.out" 2>&1
         L=$R/parallel_in_time/logs/fddp_${SYS}_T${T}_paired_${tag}.log; O=$R/opendss_check/parsim_${SYS}_T${T}_paired_${tag}.log
-        RES="$(grep -E 'solve complete' "$L" | tail -1) | $(grep -oE 'FilterDDP objective=[-0-9.eE+]+ max_equality_residual=[0-9.eE+-]+' "$L")"
+        RES="$(grep -E 'solve complete' "$L" | tail -1) | $(grep -oE 'FilterDDP objective=[-0-9.eE+]+ max_equality_residual=[0-9.eE+-]+' "$L") | end $(grep -oE 'outcome=converged.*' "$L" | tail -1 | grep -oE 'mu=[0-9.eE+-]+')"
       else
         PL=(); [ "$A" != "${A%-mkl}" ] && PL=(LD_LIBRARY_PATH=$MKL:${LD_LIBRARY_PATH:-} "LD_PRELOAD=$MKL/libmkl_core.so.2 $MKL/libmkl_sequential.so.2 $MKL/libmkl_gf_lp64.so.2")
         if [ "${A%-mkl}" = ma97 ]; then lib=$HOME/opt/hsl-private/install/hsl_ma97-2.8.1-metis-openmp/lib/libhsl_ma97.so; extra=ma97_order=amd
