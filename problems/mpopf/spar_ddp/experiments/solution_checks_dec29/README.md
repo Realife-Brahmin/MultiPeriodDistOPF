@@ -22,3 +22,8 @@ At T = 288 on sf7k and sf15k DDP ended with the barrier parameter at 9.1e-7; in 
 1e-7, and Ipopt always ended at 9.1e-8. The point passes the 1e-6 test (complementarity 9.1e-7 and 9.3e-7), but it is
 looser: fictitious losses 0.22% and 0.28%, objective 3.0e-5 and 5.1e-5 above Ipopt's. These two entries of the
 paper's Table III are to be rerun with `FILTERDDP_FINAL_BARRIER=1`, which also asks for the last barrier stage.
+
+## Seeing how a solve converges
+
+`plot_convergence.py` draws one or more DDP logs: step length, the three errors and the barrier parameter at every
+iteration. Every campaign log has what it needs, so any finished run can be drawn later.
