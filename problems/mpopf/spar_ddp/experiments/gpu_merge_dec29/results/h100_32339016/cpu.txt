@@ -1,0 +1,31 @@
+CPU_BLAS libopenblas64_.so
+CPU n=506 merge lib=openblas threads=1 median_ms=21.480 min_ms=21.199 max_ms=21.838
+CPU n=506 close lib=openblas threads=1 median_ms=9.459 min_ms=9.379 max_ms=9.593
+CPU n=1020 merge lib=openblas threads=1 median_ms=132.014 min_ms=131.790 max_ms=132.482
+CPU n=1020 close lib=openblas threads=1 median_ms=56.213 min_ms=55.985 max_ms=56.364
+CPU n=1496 merge lib=openblas threads=1 median_ms=374.539 min_ms=371.454 max_ms=377.638
+CPU n=1496 close lib=openblas threads=1 median_ms=155.412 min_ms=155.182 max_ms=156.573
+Precompiling packages...
+    561.6 ms  ✓ Statistics (serial)
+  1 dependency successfully precompiled in 1 seconds
+CPU_BLAS libmkl_rt.so
+CPU n=506 merge lib=mkl threads=1 median_ms=13.563 min_ms=13.428 max_ms=13.659
+CPU n=506 close lib=mkl threads=1 median_ms=5.379 min_ms=5.349 max_ms=5.407
+CPU n=1020 merge lib=mkl threads=1 median_ms=99.546 min_ms=98.318 max_ms=99.820
+CPU n=1020 close lib=mkl threads=1 median_ms=37.823 min_ms=37.783 max_ms=38.192
+CPU n=1496 merge lib=mkl threads=1 median_ms=298.080 min_ms=294.449 max_ms=299.523
+CPU n=1496 close lib=mkl threads=1 median_ms=111.989 min_ms=111.855 max_ms=112.251
+CPU_BLAS libopenblas64_.so
+CPU n=506 merge lib=openblas threads=8 median_ms=6.260 min_ms=6.177 max_ms=6.332
+CPU n=506 close lib=openblas threads=8 median_ms=3.527 min_ms=3.410 max_ms=3.631
+CPU n=1020 merge lib=openblas threads=8 median_ms=29.667 min_ms=29.420 max_ms=29.839
+CPU n=1020 close lib=openblas threads=8 median_ms=15.421 min_ms=15.357 max_ms=15.601
+CPU n=1496 merge lib=openblas threads=8 median_ms=72.378 min_ms=72.246 max_ms=72.626
+CPU n=1496 close lib=openblas threads=8 median_ms=35.373 min_ms=35.167 max_ms=35.516
+CPU_BLAS libmkl_rt.so
+CPU n=506 merge lib=mkl threads=8 median_ms=3.848 min_ms=3.836 max_ms=3.914
+CPU n=506 close lib=mkl threads=8 median_ms=1.942 min_ms=1.903 max_ms=2.003
+CPU n=1020 merge lib=mkl threads=8 median_ms=21.225 min_ms=21.164 max_ms=21.359
+CPU n=1020 close lib=mkl threads=8 median_ms=9.575 min_ms=9.562 max_ms=9.651
+CPU n=1496 merge lib=mkl threads=8 median_ms=53.950 min_ms=53.852 max_ms=54.048
+CPU n=1496 close lib=mkl threads=8 median_ms=23.213 min_ms=23.112 max_ms=23.340
