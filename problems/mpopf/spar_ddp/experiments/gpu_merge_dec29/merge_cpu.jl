@@ -2,7 +2,10 @@
 # thread count of OPENBLAS_NUM_THREADS / MKL_NUM_THREADS. CPU_BLAS_LIB=path loads MKL.
 using LinearAlgebra, Printf, Statistics
 include(joinpath(@__DIR__, "elements.jl"))
-haskey(ENV, "CPU_BLAS_LIB") && BLAS.lbt_forward(ENV["CPU_BLAS_LIB"]; clear=true)
+if haskey(ENV, "CPU_BLAS_LIB")                # as procs_main.jl loads it
+    BLAS.lbt_forward(ENV["CPU_BLAS_LIB"]; clear=true, suffix_hint="64"); BLAS.lbt_forward(ENV["CPU_BLAS_LIB"]; suffix_hint="")
+end
+println("CPU_BLAS ", join(unique(basename(l.libname) for l in BLAS.get_config().loaded_libs), " "))
 nt = parse(Int, ENV["CPU_THREADS"]); BLAS.set_num_threads(nt)
 sym!(A) = LinearAlgebra.copytri!(A, 'U')
 function merge!(x, y, w)
