@@ -3,7 +3,7 @@
 # files, prices, C_B, soft terminal SOC, battery efficiency and dropped limits, on the same
 # node type. centralized_ipopt_matched.jl states the same model to each solver; each solve
 # is followed by both OpenDSS checks, as in campaign_job.sh.
-# Arms: <solver>-t<threads>[-e<tolerance>], solver one of gurobi13, gurobi14, mosek, clarabel;
+# Arms: <solver>-t<threads>[-e<tolerance>][-x<setting>], settings listed below, solver one of gurobi13, gurobi14, mosek, clarabel;
 # the tolerance is 1e-6 unless given (Gurobi's own defaults; MOSEK's own is 1e-8).
 # Repeat 1 runs the arms in the given order, repeat 2 in reverse. CONIC_REPS (default 2),
 # SOLVE_LIMIT (default 3h, wall time of one solve with its model building).
@@ -42,7 +42,19 @@ for T in $TS; do
     for A in $LIST; do
       tag=conic_${SLURM_JOB_ID}_${A}_r$REP; t0=$(date +%s)
       echo "BEGIN T=$T arm=$A repeat=$REP $(date -Is)" >> "$M/summary.txt"
-      S=${A%%-*}; TH=${A#*-t}; TH=${TH%%-*}; TOL=1e-6; case $A in *-e*) TOL=${A##*-t$TH-e};; esac
+      S=${A%%-*}; TH=${A#*-t}; TH=${TH%%-*}; TOL=1e-6; case $A in *-e*) TOL=${A##*-t$TH-e}; TOL=${TOL%%-x*};; esac
+      GOPT=; MOPT=; SCALE=1
+      case $A in *-x*) case ${A##*-x} in
+        presolve0) GOPT=Presolve=0; MOPT=MSK_IPAR_PRESOLVE_USE=0;;
+        presolve1) GOPT=Presolve=1;;
+        aggregate0) GOPT=Aggregate=0;;
+        scale2) GOPT=ScaleFlag=2;;
+        homog) GOPT=BarHomogeneous=1;;
+        dual) MOPT=MSK_IPAR_INTPNT_SOLVE_FORM=2;;
+        lindep0) MOPT=MSK_IPAR_PRESOLVE_LINDEP_USE=0;;
+        objscale) SCALE=0.001;;
+        *) echo "UNKNOWN_SETTING $A" >> "$M/summary.txt"; continue;;
+      esac;; esac
       ENVDIR=$C/conic_env; EX=()
       case $S in
         gurobi13) SOLVER=gurobi; EX=(GRB_LICENSE_FILE=/opt/apps/gurobi/13.0.1/licenses/gurobi.lic);;
@@ -52,6 +64,7 @@ for T in $TS; do
       esac
       L=$M/conic_T${T}_${A}_r$REP.log; SOL=$M/sol_T${T}_${A}_r$REP.jls
       env "${EX[@]}" JULIA_DEPOT_PATH=$CONIC_DEPOT CENTRAL_SOLVER=$SOLVER CONIC_THREADS=$TH CONIC_TOL=$TOL \
+        GUROBI_EXTRA_OPTIONS="$GOPT" MOSEK_EXTRA_OPTIONS="$MOPT" CONIC_OBJ_SCALE=$SCALE \
         IPOPT_SCREEN=substation,vupper,ell,psubs IPOPT_SAVE_DISPATCH=$SOL \
         timeout "${SOLVE_LIMIT:-3h}" "$HOME/opt/julia-1.12.4/bin/julia" --startup-file=no --project="$ENVDIR" \
         $P/examples/power_system/centralized_ipopt_matched.jl "$SYS" "$T" "$M/conic_T${T}_${A}_r${REP}_solver.log" > "$L" 2>&1

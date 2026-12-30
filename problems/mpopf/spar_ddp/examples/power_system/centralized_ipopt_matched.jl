@@ -70,6 +70,7 @@ build_start = time()
 # CENTRAL_GUROBI, so nothing can mistake them for an Ipopt reference, and its
 # log (presolve statistics included) goes to the same log path.
 #   GUROBI_EXTRA_OPTIONS="Method=2;Crossover=0;Threads=1"
+# MOSEK_EXTRA_OPTIONS takes MOSEK's parameters in the same way ("MSK_IPAR_INTPNT_SOLVE_FORM=2").
 # Gurobi recognises the cone P^2 + Q^2 <= v ell only while v and ell are
 # declared nonnegative, so with IPOPT_SCREEN it keeps those: every lower
 # voltage limit (the substation's included) and ell >= 0 stay; the screened
@@ -92,6 +93,12 @@ if central_solver == "mosek"
     set_optimizer_attribute(model, "MSK_IPAR_NUM_THREADS", conic_threads)
     for name in ("REL_GAP", "PFEAS", "DFEAS")
         set_optimizer_attribute(model, "MSK_DPAR_INTPNT_CO_TOL_" * name, conic_tol)
+    end
+    for kv in split(get(ENV, "MOSEK_EXTRA_OPTIONS", ""), ';'; keepempty=false)
+        k, v = strip.(split(kv, '='; limit=2))
+        val = something(tryparse(Int, v), tryparse(Float64, v), String(v))
+        set_optimizer_attribute(model, String(k), val)
+        println("MOSEK_OPTION ", k, "=", val)
     end
 elseif central_solver == "clarabel"
     model = Model(Clarabel.Optimizer)
