@@ -14,7 +14,8 @@ C=$SLURM_SUBMIT_DIR; cd "$C/repo" || exit 2
 SYS=$1; TS=$2; ARMS=$3
 P=problems/mpopf/spar_ddp; R=$P/results
 for f in problems/mpopf/tadmm/review_pilot/sequential_dss.jl test_networks/$SYS/Master.dss test_networks/parse_opendss.jl \
-         $P/Manifest.toml $P/examples/power_system/opendss_chronological.jl; do
+         $P/Manifest.toml $P/examples/power_system/opendss_chronological.jl test_networks/LoadShapeDefault.dss \
+         test_networks/LoadShapePSubsCostDefault.dss test_networks/LoadShapePVDefault.dss; do
   [ -s "$f" ] || { echo "MISSING_FILE $f"; exit 2; }
 done
 unset NO_COLOR FORCE_COLOR OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINITY LD_PRELOAD
