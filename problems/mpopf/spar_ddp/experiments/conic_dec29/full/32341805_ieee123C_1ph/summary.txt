@@ -1,0 +1,32 @@
+BEGIN T=24 arm=gurobi13-t32-xobjscale repeat=1 2026-12-30T14:36:14-08:00
+END T=24 arm=gurobi13-t32-xobjscale repeat=1 exit=0 wall=34s | status=OPTIMAL iterations=22 objective=2952.880241282372 solve_time_s=0.400 largest=1.749e-11 solver=13.0.3 maxrss_mib=822.0  | charge_and_discharge_max_kw=6.063e-06 battery_periods=0 | below limit: 0 of 3048 above limit: 0 execution=pass 
+BEGIN T=24 arm=gurobi14-t32-xobjscale repeat=1 2026-12-30T14:36:48-08:00
+END T=24 arm=gurobi14-t32-xobjscale repeat=1 exit=0 wall=33s | status=OPTIMAL iterations=21 objective=2952.880359215298 solve_time_s=0.341 largest=9.027e-11 solver=14.0.0 maxrss_mib=789.2  | charge_and_discharge_max_kw=8.437e-06 battery_periods=0 | below limit: 0 of 3048 above limit: 0 execution=pass 
+BEGIN T=24 arm=gurobi14-t32-xobjscale repeat=2 2026-12-30T14:37:21-08:00
+END T=24 arm=gurobi14-t32-xobjscale repeat=2 exit=0 wall=32s | status=OPTIMAL iterations=21 objective=2952.880359215298 solve_time_s=0.352 largest=9.027e-11 solver=14.0.0 maxrss_mib=777.3  | charge_and_discharge_max_kw=8.437e-06 battery_periods=0 | below limit: 0 of 3048 above limit: 0 execution=pass 
+BEGIN T=24 arm=gurobi13-t32-xobjscale repeat=2 2026-12-30T14:37:53-08:00
+END T=24 arm=gurobi13-t32-xobjscale repeat=2 exit=0 wall=33s | status=OPTIMAL iterations=22 objective=2952.880241282372 solve_time_s=0.370 largest=1.749e-11 solver=13.0.3 maxrss_mib=750.9  | charge_and_discharge_max_kw=6.063e-06 battery_periods=0 | below limit: 0 of 3048 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi13-t32-xobjscale repeat=1 2026-12-30T14:38:26-08:00
+END T=96 arm=gurobi13-t32-xobjscale repeat=1 exit=0 wall=35s | status=OPTIMAL iterations=27 objective=2985.232989502786 solve_time_s=1.548 largest=1.769e-11 solver=13.0.3 maxrss_mib=914.1  | charge_and_discharge_max_kw=6.709e-06 battery_periods=0 | below limit: 0 of 12192 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi14-t32-xobjscale repeat=1 2026-12-30T14:39:01-08:00
+END T=96 arm=gurobi14-t32-xobjscale repeat=1 exit=0 wall=35s | status=OPTIMAL iterations=23 objective=2985.232988881240 solve_time_s=1.253 largest=9.946e-11 solver=14.0.0 maxrss_mib=919.4  | charge_and_discharge_max_kw=9.250e-06 battery_periods=0 | below limit: 0 of 12192 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi14-t32-xobjscale repeat=2 2026-12-30T14:39:36-08:00
+END T=96 arm=gurobi14-t32-xobjscale repeat=2 exit=0 wall=36s | status=OPTIMAL iterations=23 objective=2985.232988881240 solve_time_s=1.331 largest=9.946e-11 solver=14.0.0 maxrss_mib=1200.2  | charge_and_discharge_max_kw=9.250e-06 battery_periods=0 | below limit: 0 of 12192 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi13-t32-xobjscale repeat=2 2026-12-30T14:40:12-08:00
+END T=96 arm=gurobi13-t32-xobjscale repeat=2 exit=0 wall=35s | status=OPTIMAL iterations=27 objective=2985.232989502786 solve_time_s=1.546 largest=1.769e-11 solver=13.0.3 maxrss_mib=854.5  | charge_and_discharge_max_kw=6.709e-06 battery_periods=0 | below limit: 0 of 12192 above limit: 0 execution=pass 
+BEGIN T=144 arm=gurobi13-t32-xobjscale repeat=1 2026-12-30T14:40:47-08:00
+END T=144 arm=gurobi13-t32-xobjscale repeat=1 exit=0 wall=37s | status=OPTIMAL iterations=24 objective=2989.070251744117 solve_time_s=2.094 largest=6.906e-12 solver=13.0.3 maxrss_mib=996.1  | charge_and_discharge_max_kw=8.749e-06 battery_periods=0 | below limit: 0 of 18288 above limit: 0 execution=pass 
+BEGIN T=144 arm=gurobi14-t32-xobjscale repeat=1 2026-12-30T14:41:24-08:00
+END T=144 arm=gurobi14-t32-xobjscale repeat=1 exit=0 wall=37s | status=OPTIMAL iterations=28 objective=2989.069564593961 solve_time_s=2.211 largest=1.301e-10 solver=14.0.0 maxrss_mib=997.4  | charge_and_discharge_max_kw=2.054e-06 battery_periods=0 | below limit: 0 of 18288 above limit: 0 execution=pass 
+BEGIN T=144 arm=gurobi14-t32-xobjscale repeat=2 2026-12-30T14:42:01-08:00
+END T=144 arm=gurobi14-t32-xobjscale repeat=2 exit=0 wall=38s | status=OPTIMAL iterations=28 objective=2989.069564593961 solve_time_s=2.179 largest=1.301e-10 solver=14.0.0 maxrss_mib=974.8  | charge_and_discharge_max_kw=2.054e-06 battery_periods=0 | below limit: 0 of 18288 above limit: 0 execution=pass 
+BEGIN T=144 arm=gurobi13-t32-xobjscale repeat=2 2026-12-30T14:42:39-08:00
+END T=144 arm=gurobi13-t32-xobjscale repeat=2 exit=0 wall=37s | status=OPTIMAL iterations=24 objective=2989.070251744117 solve_time_s=2.110 largest=6.906e-12 solver=13.0.3 maxrss_mib=1032.0  | charge_and_discharge_max_kw=8.749e-06 battery_periods=0 | below limit: 0 of 18288 above limit: 0 execution=pass 
+BEGIN T=288 arm=gurobi13-t32-xobjscale repeat=1 2026-12-30T14:43:16-08:00
+END T=288 arm=gurobi13-t32-xobjscale repeat=1 exit=0 wall=43s | status=OPTIMAL iterations=27 objective=2992.948290752744 solve_time_s=4.777 largest=1.524e-11 solver=13.0.3 maxrss_mib=1332.1  | charge_and_discharge_max_kw=9.171e-07 battery_periods=0 | below limit: 0 of 36576 above limit: 0 execution=pass 
+BEGIN T=288 arm=gurobi14-t32-xobjscale repeat=1 2026-12-30T14:43:59-08:00
+END T=288 arm=gurobi14-t32-xobjscale repeat=1 exit=0 wall=42s | status=OPTIMAL iterations=26 objective=2992.948388821786 solve_time_s=4.393 largest=1.563e-11 solver=14.0.0 maxrss_mib=1314.9  | charge_and_discharge_max_kw=1.244e-06 battery_periods=0 | below limit: 0 of 36576 above limit: 0 execution=pass 
+BEGIN T=288 arm=gurobi14-t32-xobjscale repeat=2 2026-12-30T14:44:41-08:00
+END T=288 arm=gurobi14-t32-xobjscale repeat=2 exit=0 wall=43s | status=OPTIMAL iterations=26 objective=2992.948388821786 solve_time_s=4.373 largest=1.563e-11 solver=14.0.0 maxrss_mib=1292.9  | charge_and_discharge_max_kw=1.244e-06 battery_periods=0 | below limit: 0 of 36576 above limit: 0 execution=pass 
+BEGIN T=288 arm=gurobi13-t32-xobjscale repeat=2 2026-12-30T14:45:24-08:00
+END T=288 arm=gurobi13-t32-xobjscale repeat=2 exit=0 wall=43s | status=OPTIMAL iterations=27 objective=2992.948290752744 solve_time_s=4.776 largest=1.524e-11 solver=13.0.3 maxrss_mib=1319.7  | charge_and_discharge_max_kw=9.171e-07 battery_periods=0 | below limit: 0 of 36576 above limit: 0 execution=pass 

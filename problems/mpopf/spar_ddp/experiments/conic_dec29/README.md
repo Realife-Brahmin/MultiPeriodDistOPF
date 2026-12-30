@@ -72,3 +72,14 @@ each case is run with and without it (without it only where the default converge
 Gurobi 13, Gurobi 14 and MOSEK, defaults, 32 threads, two repeats in opposite order, all six systems at T = 24, 96, 144
 and 288, whole 64-core node reserved as for DDP and Ipopt. Submitted in two batches, the T = 288 cases of the three
 largest systems last.
+
+## Full set (`full/`, December 30, in progress)
+
+Two repeats, 32 threads, T = 24, 96, 144, 288; still to come: sf7k and large10k at T=288, sf15k. MOSEK runs with its
+defaults, Gurobi with its defaults and with the objective divided by 1000 (`objscale`); the faster of the two that
+converges is reported. Every row with `replay=pass` passed both OpenDSS checks.
+
+- Gurobi 13 with its defaults stops on sf7k as sub-optimal (T = 24, 96, 144); with `objscale` it converges.
+- Job 32341801 (sf15k, T = 24 and 96) has `replay=MISSING`: the folder with the source deck was not in the copy on
+  Kamiak, so no OpenDSS check ran. Its times are not for reporting; job 32345720 repeats it. `conic_job.sh` and
+  `campaign_job.sh` now stop when a file that the deck redirects to is missing.

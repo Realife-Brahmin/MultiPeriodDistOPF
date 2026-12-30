@@ -18,6 +18,10 @@ for f in problems/mpopf/tadmm/review_pilot/sequential_dss.jl test_networks/$SYS/
          test_networks/LoadShapePSubsCostDefault.dss test_networks/LoadShapePVDefault.dss; do
   [ -s "$f" ] || { echo "MISSING_FILE $f"; exit 2; }
 done
+# every file the deck redirects to, or the OpenDSS checks cannot run (sf15k's first conic runs, December 30)
+for f in $(tr -d '\r' < test_networks/$SYS/Master.dss | awk 'tolower($1) == "redirect" {print $2}'); do
+  [ -s "test_networks/$SYS/$f" ] || { echo "MISSING_FILE test_networks/$SYS/$f"; exit 2; }
+done
 unset NO_COLOR FORCE_COLOR OMP_PROC_BIND OMP_PLACES GOMP_CPU_AFFINITY KMP_AFFINITY LD_PRELOAD
 M="$C/jobs/${SLURM_JOB_ID}_$SYS"; mkdir -p "$M" $R/opendss_check $R/network_filterddp
 { date -Is; hostname; lscpu; scontrol show job "$SLURM_JOB_ID"; } > "$M/hardware.txt"
