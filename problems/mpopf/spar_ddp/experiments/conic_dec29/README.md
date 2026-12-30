@@ -47,6 +47,26 @@ Gurobi 14 and MOSEK: best of 8, 16, 32 and 64 threads. Gurobi 13: 16 threads.
 - The time is in the iterations: on large10k presolve and ordering take 15 to 29 s, then MOSEK needs 2.9 s an iteration and
   Gurobi 3 to 9 s.
 
+## Gurobi on sf7k (`tuning_sf7k/runs.csv`, 16 solves at T = 24, 32 threads, one repeat, all pass OpenDSS)
+
+With its defaults Gurobi stalls on sf7k: version 14 is near the answer after about 36 s and stops after 79 s, version 13 ends
+as suboptimal after 147 s, 0.06% above the optimum. Eight settings, solve time [s] and objective (Ipopt: 65325.577,
+MOSEK in 22 s: 65325.576):
+
+| Setting | Gurobi 14 | objective | Gurobi 13 | objective |
+|---|---|---|---|---|
+| objective divided by 1000 (`ObjScale`) | 32.3 | 65325.576 | 33.9 | 65325.576 |
+| no presolve | 58.7 | 65325.099 | 136.1 | suboptimal |
+| no aggregation | 67.7 | 65325.325 | 142.9 | suboptimal |
+| stronger scaling | 76.6 | 65325.112 | 164.1 | suboptimal |
+| `NumericFocus=1` | 76.6 | 65325.293 | 178.7 | suboptimal |
+| light presolve | 76.7 | 65325.293 | 156.6 | suboptimal |
+| `NumericFocus=3` | 77.4 | 65325.192 | 131.9 | suboptimal |
+| homogeneous barrier | 150.8 | 65324.878 | 271.0 | suboptimal |
+
+Only the scaled objective works, and it works for both versions. It is the one setting added to the full set for Gurobi:
+each case is run with and without it (without it only where the default converges) and the faster is reported.
+
 ## Full set
 
 Gurobi 13, Gurobi 14 and MOSEK, defaults, 32 threads, two repeats in opposite order, all six systems at T = 24, 96, 144
