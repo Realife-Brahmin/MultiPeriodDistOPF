@@ -55,6 +55,15 @@ root, nonroot = data[:substationBus], data[:Nm1set]
 dt, pbase = data[:delta_t_h], data[:kVA_B]
 
 build_start = time()
+# CENTRAL_SOLVER=mosek or clarabel solve the same model as an explicit conic program:
+# the cone P^2 + Q^2 <= v ell as the rotated cone 2 (v/2) ell >= P^2 + Q^2 and, for MOSEK
+# (which takes no quadratic objective beside cones), each quadratic cost through its own
+# three-dimensional cone, w >= P_B^2. Both restatements are exact. Settings of the conic
+# solvers: CONIC_THREADS (default 1), CONIC_TOL (default 1e-6: MOSEK's and Clarabel's gap and
+# feasibility tolerances; Gurobi's own defaults are 1e-6 already, except its linear barrier
+# gap), CONIC_OBJ_SCALE (MOSEK only, a factor on the objective; the reported objective is
+# recomputed from the dispatch). Every conic run prints a CONIC_RESIDUALS line, the largest
+# violations of the original model at the returned point.
 # CENTRAL_SOLVER=gurobi solves the same JuMP model with Gurobi instead (the
 # model is a convex QCQP: quadratic cost, rotated second-order cones). Run it
 # from an optional environment that has Gurobi installed. Its result lines are tagged
@@ -66,12 +75,34 @@ build_start = time()
 # voltage limit (the substation's included) and ell >= 0 stay; the screened
 # upper voltage limits and P_Subs >= 0 go, as for Ipopt.
 central_solver = lowercase(get(ENV, "CENTRAL_SOLVER", "ipopt"))
-central_solver in ("ipopt", "gurobi") || error("CENTRAL_SOLVER must be ipopt or gurobi")
-result_tag = central_solver == "gurobi" ? "CENTRAL_GUROBI" : "CENTRAL_IPOPT"
-if central_solver == "gurobi"
-    using Gurobi
+central_solver in ("ipopt", "gurobi", "mosek", "clarabel") ||
+    error("CENTRAL_SOLVER must be ipopt, gurobi, mosek or clarabel")
+conic_solver = central_solver != "ipopt"
+explicit_cone = central_solver in ("mosek", "clarabel")
+result_tag = "CENTRAL_" * uppercase(central_solver)
+conic_threads = parse(Int, get(ENV, "CONIC_THREADS", "1"))
+conic_tol = parse(Float64, get(ENV, "CONIC_TOL", "1e-6"))
+central_solver == "gurobi" && @eval using Gurobi
+central_solver == "mosek" && @eval using MosekTools
+central_solver == "clarabel" && @eval using Clarabel
+conic_solver && println("CONIC_SETTINGS solver=", central_solver, " threads=", conic_threads, " tol=", conic_tol,
+                        " objective_scale=", get(ENV, "CONIC_OBJ_SCALE", "1"))
+if central_solver == "mosek"
+    model = Model(MosekTools.Optimizer)
+    set_optimizer_attribute(model, "MSK_IPAR_NUM_THREADS", conic_threads)
+    for name in ("REL_GAP", "PFEAS", "DFEAS")
+        set_optimizer_attribute(model, "MSK_DPAR_INTPNT_CO_TOL_" * name, conic_tol)
+    end
+elseif central_solver == "clarabel"
+    model = Model(Clarabel.Optimizer)
+    set_optimizer_attribute(model, "max_threads", conic_threads)
+    for name in ("tol_gap_abs", "tol_gap_rel", "tol_feas")
+        set_optimizer_attribute(model, name, conic_tol)
+    end
+elseif central_solver == "gurobi"
     model = Model(Gurobi.Optimizer)
     set_optimizer_attribute(model, "LogFile", ipopt_log)
+    set_optimizer_attribute(model, "Threads", conic_threads)
     for kv in split(get(ENV, "GUROBI_EXTRA_OPTIONS", ""), ';'; keepempty=false)
         k, v = strip.(split(kv, '='; limit=2))
         val = something(tryparse(Int, v), tryparse(Float64, v), String(v))
@@ -118,10 +149,21 @@ println("BATTERY_EFFICIENCY ", eta, " each way")
 # driver (terminal_soc_penalty.jl). B[j,t] is the energy at the END of period t,
 # so B[j,T] is exactly the FilterDDP driver's B^T = x_T - dt*u_T[pb].
 gammaT = terminal_soc_soft() ? gamma_terminal(system) : 0.0
-@objective(model, Min,
-    sum(data[:LoadShapeCost][t] * pbase * dt * P_Subs[t] for t in Tset) +
-    sum(data[:C_B] * pbase^2 * dt * P_B[j,t]^2 for j in Bset, t in Tset) +
-    gammaT * sum((B[j,T] - data[:B0_pu][j])^2 for j in Bset))
+objective_scale = central_solver == "mosek" ? parse(Float64, get(ENV, "CONIC_OBJ_SCALE", "1")) : 1.0
+if central_solver == "mosek"
+    @variable(model, w_B[Bset, Tset] >= 0)
+    @variable(model, w_T[Bset] >= 0)
+    @constraint(model, [j in Bset, t in Tset], [w_B[j,t], 0.5, P_B[j,t]] in RotatedSecondOrderCone())
+    @constraint(model, [j in Bset], [w_T[j], 0.5, B[j,T] - data[:B0_pu][j]] in RotatedSecondOrderCone())
+    @objective(model, Min, objective_scale * (
+        sum(data[:LoadShapeCost][t] * pbase * dt * P_Subs[t] for t in Tset) +
+        sum(data[:C_B] * pbase^2 * dt * w_B[j,t] for j in Bset, t in Tset) + gammaT * sum(w_T[j] for j in Bset)))
+else
+    @objective(model, Min,
+        sum(data[:LoadShapeCost][t] * pbase * dt * P_Subs[t] for t in Tset) +
+        sum(data[:C_B] * pbase^2 * dt * P_B[j,t]^2 for j in Bset, t in Tset) +
+        gammaT * sum((B[j,T] - data[:B0_pu][j])^2 for j in Bset))
+end
 
 for t in Tset
     @constraint(model, P_Subs[t] == sum(P[e,t] for e in data[:L1set]))
@@ -150,7 +192,11 @@ for t in Tset
         r, x = data[:rdict_pu][e], data[:xdict_pu][e]
         @constraint(model, v[j,t] == v[i,t] - 2(r*P[e,t] + x*Q[e,t]) +
             (r^2+x^2)*ell[e,t])
-        @constraint(model, P[e,t]^2 + Q[e,t]^2 <= v[i,t]*ell[e,t])
+        if explicit_cone
+            @constraint(model, [0.5*v[i,t], ell[e,t], P[e,t], Q[e,t]] in RotatedSecondOrderCone())
+        else
+            @constraint(model, P[e,t]^2 + Q[e,t]^2 <= v[i,t]*ell[e,t])
+        end
     end
     @constraint(model, v[root,t] == 1.05^2)
     for j in Nset
@@ -191,7 +237,7 @@ if !isempty(ipopt_screen)
         error("IPOPT_SCREEN: unknown item in $(collect(ipopt_screen))")
     vs = voltage_screen(data, T)
     drop_lo = 0; drop_up = 0
-    keep_cone = central_solver == "gurobi"     # v >= 0 and ell >= 0 stay (see above)
+    keep_cone = conic_solver     # v >= 0 and ell >= 0 stay (see above)
     for (n, j) in enumerate(vs.buses)
         fixed = j == root && "substation" in ipopt_screen
         if !keep_cone && (fixed || (j != root && "vlower" in ipopt_screen && !any(@view vs.keep_lo[n, :])))
@@ -293,6 +339,61 @@ wall_s = time() - wall_start
 
 status = termination_status(model)
 obj = has_values(model) ? objective_value(model) : NaN
+if conic_solver && has_values(model)
+    # The original objective and the largest violation of each group of original
+    # constraints (per unit, energies in p.u. h), computed from the returned point.
+    function original_model_check(data, T, eta, lossy, gammaT, Ps, Qs, P, Q, v, ell, P_B, B, q_D, Pc, Pd)
+        ni = Dict(j => k for (k, j) in enumerate(data[:Nset])); li = Dict(e => k for (k, e) in enumerate(data[:Lset]))
+        bi = Dict(j => k for (k, j) in enumerate(data[:Bset])); di = Dict(j => k for (k, j) in enumerate(data[:Dset]))
+        loads = Set(data[:NLset]); caps = get(data, :qC_pu, Dict{Int,Float64}()); dt = data[:delta_t_h]; base = data[:kVA_B]
+        balance = 0.0; drop = 0.0; cone = 0.0; bounds = 0.0; storage = 0.0; objective = 0.0; slackcone = 0.0
+        for t in 1:T
+            objective += data[:LoadShapeCost][t] * base * dt * Ps[t]
+            balance = max(balance, abs(Ps[t] - sum(P[li[e],t] for e in data[:L1set])), abs(Qs[t] - sum(Q[li[e],t] for e in data[:L1set])))
+            bounds = max(bounds, -Ps[t])
+            for j in data[:Nm1set]
+                e = (data[:parent][j], j); k = li[e]; n = ni[j]
+                p = -P[k,t] + data[:rdict_pu][e]*ell[k,t]; q = -Q[k,t] + data[:xdict_pu][e]*ell[k,t]
+                for c in data[:children][j]; p += P[li[(j,c)],t]; q += Q[li[(j,c)],t]; end
+                if j in loads; p += data[:p_L_pu][j,t]; q += data[:q_L_pu][j,t]; end
+                if haskey(di, j); p -= data[:p_D_pu][j,t]; q -= q_D[di[j],t]; end
+                haskey(bi, j) && (p -= P_B[bi[j],t])
+                haskey(caps, j) && (q -= caps[j]*v[n,t])
+                balance = max(balance, abs(p), abs(q))
+            end
+            for (k, e) in enumerate(data[:Lset])
+                r = data[:rdict_pu][e]; x = data[:xdict_pu][e]; vi = v[ni[e[1]],t]
+                drop = max(drop, abs(v[ni[e[2]],t] - vi + 2(r*P[k,t] + x*Q[k,t]) - (r^2+x^2)*ell[k,t]))
+                gap = P[k,t]^2 + Q[k,t]^2 - vi*ell[k,t]
+                cone = max(cone, gap); slackcone = max(slackcone, -gap)
+            end
+            for (n, j) in enumerate(data[:Nset])
+                bounds = max(bounds, data[:Vminpu][j]^2 - v[n,t], v[n,t] - data[:Vmaxpu][j]^2)
+            end
+            for (n, j) in enumerate(data[:Dset])
+                bounds = max(bounds, abs(q_D[n,t]) - sqrt(max(0.0, data[:S_D_R][j]^2 - data[:p_D_pu][j,t]^2)))
+            end
+            for (n, j) in enumerate(data[:Bset])
+                before = t == 1 ? data[:B0_pu][j] : B[n,t-1]
+                moved = lossy ? dt*(eta*Pc[n,t] - Pd[n,t]/eta) : -dt*P_B[n,t]
+                storage = max(storage, abs(B[n,t] - before - moved), lossy ? abs(P_B[n,t] - Pd[n,t] + Pc[n,t]) : 0.0)
+                bounds = max(bounds, data[:soc_min][j]*data[:B_R_pu][j] - B[n,t], B[n,t] - data[:soc_max][j]*data[:B_R_pu][j],
+                             abs(P_B[n,t]) - data[:P_B_R_pu][j])
+                lossy && (bounds = max(bounds, -Pc[n,t], -Pd[n,t], Pc[n,t] - data[:P_B_R_pu][j], Pd[n,t] - data[:P_B_R_pu][j]))
+                objective += data[:C_B]*base^2*dt*P_B[n,t]^2
+                t == T && (objective += gammaT*(B[n,T] - data[:B0_pu][j])^2)
+            end
+        end
+        return (; objective, balance, drop, cone, bounds, storage, slackcone)
+    end
+    plain(x) = Array(value.(x).data)
+    chk = original_model_check(data, T, eta, lossy, gammaT, value.(P_Subs), value.(Q_Subs), plain(P), plain(Q), plain(v),
+                               plain(ell), plain(P_B), plain(B), plain(q_D), lossy ? plain(P_c) : nothing, lossy ? plain(P_d) : nothing)
+    @printf("CONIC_RESIDUALS balance=%.3e voltage_drop=%.3e cone_violation=%.3e bounds=%.3e storage=%.3e largest=%.3e cone_slack=%.3e solver_objective=%.9f original_objective=%.9f\n",
+            chk.balance, chk.drop, chk.cone, chk.bounds, chk.storage, max(chk.balance, chk.drop, chk.cone, chk.bounds, chk.storage),
+            chk.slackcone, obj / objective_scale, chk.objective)
+    obj = chk.objective
+end
 iters = try MOI.get(model, MOI.BarrierIterations()) catch; -1 end
 solve_s = try solve_time(model) catch; NaN end
 # elapsed_s counts from the start of Ipopt's own solve time, so that the last
@@ -304,7 +405,7 @@ end
 @printf("%s system=%s T=%d profile=%s C_B=%.6e gamma=%.6e status=%s iterations=%d objective=%.12f solve_time_s=%.3f build_s=%.3f wall_s=%.3f variables=%d solver=%s\n",
         result_tag, system, T, isempty(ptag) ? "default" : ptag[2:end], data[:C_B], gammaT, string(status),
         iters, obj, solve_s, build_s, wall_s, num_variables(model),
-        replace(string(MOI.get(model, MOI.SolverVersion())), ' ' => '_'))
+        replace(try string(MOI.get(model, MOI.SolverVersion())) catch; central_solver end, ' ' => '_'))
 # Peak resident memory of the whole process (model build + solve), for the
 # memory-knee comparison between linear solvers.
 @printf("%s_MEMORY maxrss_mib=%.1f\n", result_tag, Sys.maxrss() / 2^20)
