@@ -1,0 +1,226 @@
+PROCS workers started: 63 in 7.5 s
+PROCS_BLAS libmkl_rt.so
+PROCS_CHUNKED: depth in combinations, rounds 25, chunked 12.0 (chunks of up to 5 periods): chunked
+PROCS_CHUNKED: 63 chunks of 4-5 periods
+PROCS_SWEEP installed: 63 workers for 288 periods (at most 5 periods a worker), collector=pass, right-sided merge=1, threads lent up to 8, setup 24.2 s (slowest worker 21.7 s), worker memory 3186 MiB at most, shared 6862.6 MiB
+C_B OVERRIDE: 2.4e-05
+BATTERY_EFFICIENCY 0.95 each way
+large10kC_1ph T=288: nx=1020, nu=57725, nc=44343, dense nu^2=3332175625, reduced=13382
+TERMINAL_SOC soft=1 gamma=4.200000e+02
+BOUND_SCREEN ell,psubs,substation,vupper: voltage limits dropped 1 lower, 10138 upper of 10321 buses; ell >= 0 dropped on 10320 lines; P_Subs >= 0 dropped: true (lossless lower bound 213.072 p.u.)
+build complete: 55.172 s, nc=44343
+SCREEN_ABLATION_ORIGINAL_BOUNDS enabled
+constructing dynamic Solver storage...
+optimality_tolerance=1.000e-06 max_iterations=400
+BARRIER_OPTIONS mu_init=1 kappa_mu=0.2 theta_mu=1.2 kappa_eps=10 final_barrier=1
+Solver construction complete: 2.215 s
+PRICE_START level=3
+LOADFLOW_START sweeps=6 max_equality_residual=2.431e-02 lowest_voltage=0.9835 pu
+FILTERDDP_START_TIMING powerflow_init_s=46.553106347 initialization_first_call=1
+WARMUP full iterations=21 time_s=212.414
+entering solve! ...
+FILTERDDP_PROCS_CHUNKS iteration=0 chunks=63 reduce_s=0.688692 reduce_max_s=0.687996 top_s=0.512049 top_rounds=6 top_max_sum_s=0.508693 close_s=0.345669 close_max_s=0.344956
+FILTERDDP_ORIGINAL_PRIMAL iteration=0 barrier_iteration=0 original_max=1.646453189823e-01 primal_inf=1.746453189823e-01 objective=2.810437203866e+06
+FILTERDDP_PROCS_PASS iteration=0 barrier_iteration=0 stages=288 workers=63 rounds=8 combinations=705 start_s=0.009909 step1_s=0.627562 rounds_s=1.546484 step3_s=0.427585 total_s=2.612323 start_max_s=0.008212 pre_max_s=0.142108 pre_sum_s=30.989069 pair_max_s=1.541646 pair_sum_s=68.602314 post_max_s=0.098373 post_sum_s=23.085177 gc_sum_s=0.414743 gc_max_s=0.008135 objective=2.810437203866e+06 primal_inf=1.746453e-01 dual_inf=1.666667e+01 cs_inf=1.000000e+00 mu=1.000000e+00 barrier_err=1.666667e+01
+  iter     objective        pr_inf       du_inf       cs_inf     lg(μ)   lg(reg)    alpha     ls
+     0   2.81043720e+06   1.7465e-01   1.6667e+01   1.0000e+00    0.00      -     0.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=0 chain_s=0.228840 directions_s=0.217105 dir_max_s=0.049674 dir_sum_s=11.468832 gc_sum_s=0.000000 gamma_max=9.911946e-01 gamma_dual=9.900010e-01
+FILTERDDP_PROCS_TRIAL iteration=0 gamma=9.911946e-01 wall_s=0.016894 trial_max_s=0.003705 trial_sum_s=0.763797 gc_sum_s=0.000000 rejected=0 gamma_z=9.900010e-01
+FILTERDDP_ITER_TIMING iteration=0 barrier_iteration=0 backward_s=2.612449701 forward_s=0.462988525 total_s=3.075438226 outcome=accepted step_size=9.911946020e-01 backtracks=0 mu=1.000000000e+00
+FILTERDDP_PROCS_CHUNKS iteration=1 chunks=63 reduce_s=0.685067 reduce_max_s=0.684298 top_s=0.514385 top_rounds=6 top_max_sum_s=0.510603 close_s=0.346687 close_max_s=0.345921
+FILTERDDP_ORIGINAL_PRIMAL iteration=1 barrier_iteration=0 original_max=3.623791611360e+00 primal_inf=4.624974645489e+00 objective=2.852146799438e+06
+FILTERDDP_PROCS_PASS iteration=1 barrier_iteration=0 stages=288 workers=63 rounds=8 combinations=705 start_s=0.161946 step1_s=0.567242 rounds_s=1.546238 step3_s=0.449707 total_s=2.725937 start_max_s=0.161351 pre_max_s=0.131988 pre_sum_s=30.057710 pair_max_s=1.540822 pair_sum_s=68.583266 post_max_s=0.099957 post_sum_s=23.539740 gc_sum_s=8.850395 gc_max_s=0.161288 objective=2.852146799438e+06 primal_inf=4.624975e+00 dual_inf=5.933116e-01 cs_inf=1.205286e+00 mu=1.000000e+00 barrier_err=4.624975e+00
+FILTERDDP_ITER_TIMING iteration=1 barrier_iteration=0 backward_s=2.726069410 forward_s=0.000000000 total_s=2.726069410 outcome=barrier_update step_size=9.911946020e-01 backtracks=0 mu=1.000000000e+00
+FILTERDDP_PROCS_CHUNKS iteration=1 chunks=63 reduce_s=0.688347 reduce_max_s=0.687662 top_s=0.516912 top_rounds=6 top_max_sum_s=0.513805 close_s=0.352955 close_max_s=0.352464
+FILTERDDP_ORIGINAL_PRIMAL iteration=1 barrier_iteration=1 original_max=3.623791611360e+00 primal_inf=4.624974645489e+00 objective=2.852146799438e+06
+FILTERDDP_PROCS_PASS iteration=1 barrier_iteration=1 stages=288 workers=63 rounds=8 combinations=705 start_s=0.100557 step1_s=0.589445 rounds_s=1.558285 step3_s=0.450054 total_s=2.699136 start_max_s=0.100091 pre_max_s=0.139852 pre_sum_s=30.627229 pair_max_s=1.553931 pair_sum_s=69.290247 post_max_s=0.098239 post_sum_s=23.784565 gc_sum_s=5.223905 gc_max_s=0.100044 objective=2.852146799438e+06 primal_inf=4.624975e+00 dual_inf=5.933116e-01 cs_inf=1.205286e+00 mu=2.000000e-01 barrier_err=4.624975e+00
+     1   2.85214680e+06   4.6250e+00   5.9331e-01   1.2053e+00   -0.70      -     9.9119e-01   0
+FILTERDDP_PROCS_DIRECTIONS iteration=1 chain_s=0.233237 directions_s=0.238248 dir_max_s=0.055125 dir_sum_s=12.554640 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=9.102849e-01
+FILTERDDP_PROCS_TRIAL iteration=1 gamma=1.000000e+00 wall_s=0.017953 trial_max_s=0.003607 trial_sum_s=0.787160 gc_sum_s=0.000000 rejected=0 gamma_z=9.102849e-01
+FILTERDDP_ITER_TIMING iteration=1 barrier_iteration=1 backward_s=2.699254860 forward_s=0.489615590 total_s=3.188870450 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=2.000000000e-01
+FILTERDDP_PROCS_CHUNKS iteration=2 chunks=63 reduce_s=0.696099 reduce_max_s=0.695630 top_s=0.510524 top_rounds=6 top_max_sum_s=0.506624 close_s=0.356535 close_max_s=0.355766
+FILTERDDP_ORIGINAL_PRIMAL iteration=2 barrier_iteration=1 original_max=1.023181539495e-12 primal_inf=4.320846856538e-01 objective=2.897733679625e+06
+FILTERDDP_PROCS_PASS iteration=2 barrier_iteration=1 stages=288 workers=63 rounds=8 combinations=705 start_s=0.177841 step1_s=0.607223 rounds_s=1.563229 step3_s=0.455213 total_s=2.804565 start_max_s=0.177530 pre_max_s=0.147115 pre_sum_s=31.685497 pair_max_s=1.558019 pair_sum_s=69.557441 post_max_s=0.104562 post_sum_s=24.577998 gc_sum_s=9.888256 gc_max_s=0.177483 objective=2.897733679625e+06 primal_inf=4.320847e-01 dual_inf=8.919849e+02 cs_inf=3.582936e-01 mu=2.000000e-01 barrier_err=8.919849e+02
+     2   2.89773368e+06   4.3208e-01   8.9198e+02   3.5829e-01   -0.70      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=2 chain_s=0.239627 directions_s=0.243495 dir_max_s=0.056042 dir_sum_s=13.243148 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=9.910698e-01
+FILTERDDP_PROCS_TRIAL iteration=2 gamma=1.000000e+00 wall_s=0.020996 trial_max_s=0.003984 trial_sum_s=0.830816 gc_sum_s=0.000000 rejected=0 gamma_z=9.910698e-01
+FILTERDDP_ITER_TIMING iteration=2 barrier_iteration=1 backward_s=2.804745570 forward_s=0.504286362 total_s=3.309031932 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=2.000000000e-01
+FILTERDDP_PROCS_CHUNKS iteration=3 chunks=63 reduce_s=0.690798 reduce_max_s=0.690048 top_s=0.515791 top_rounds=6 top_max_sum_s=0.513159 close_s=0.356093 close_max_s=0.355517
+FILTERDDP_ORIGINAL_PRIMAL iteration=3 barrier_iteration=1 original_max=9.094947017729e-13 primal_inf=2.982246824845e+00 objective=3.155974453406e+06
+FILTERDDP_PROCS_PASS iteration=3 barrier_iteration=1 stages=288 workers=63 rounds=8 combinations=705 start_s=0.183939 step1_s=0.612172 rounds_s=1.562754 step3_s=0.457783 total_s=2.817648 start_max_s=0.183689 pre_max_s=0.146929 pre_sum_s=32.080232 pair_max_s=1.558724 pair_sum_s=69.529186 post_max_s=0.101630 post_sum_s=24.605346 gc_sum_s=10.071849 gc_max_s=0.183637 objective=3.155974453406e+06 primal_inf=2.982247e+00 dual_inf=2.261355e+02 cs_inf=9.931061e-02 mu=2.000000e-01 barrier_err=2.261355e+02
+     3   3.15597445e+06   2.9822e+00   2.2614e+02   9.9311e-02   -0.70      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=3 chain_s=0.239285 directions_s=0.232465 dir_max_s=0.054095 dir_sum_s=12.289262 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=3 gamma=1.000000e+00 wall_s=0.017951 trial_max_s=0.003703 trial_sum_s=0.811247 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=3 barrier_iteration=1 backward_s=2.817795537 forward_s=0.489883096 total_s=3.307678633 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=2.000000000e-01
+FILTERDDP_PROCS_CHUNKS iteration=4 chunks=63 reduce_s=0.691684 reduce_max_s=0.690990 top_s=0.508504 top_rounds=6 top_max_sum_s=0.505704 close_s=0.353604 close_max_s=0.352955
+FILTERDDP_ORIGINAL_PRIMAL iteration=4 barrier_iteration=1 original_max=1.136868377216e-12 primal_inf=2.557280563389e+00 objective=3.372416285199e+06
+FILTERDDP_PROCS_PASS iteration=4 barrier_iteration=1 stages=288 workers=63 rounds=8 combinations=705 start_s=0.166885 step1_s=0.601057 rounds_s=1.553862 step3_s=0.452294 total_s=2.775324 start_max_s=0.166607 pre_max_s=0.144905 pre_sum_s=31.365821 pair_max_s=1.549648 pair_sum_s=69.330431 post_max_s=0.102247 post_sum_s=24.350405 gc_sum_s=9.017394 gc_max_s=0.166561 objective=3.372416285199e+06 primal_inf=2.557281e+00 dual_inf=3.416533e-03 cs_inf=1.044316e-01 mu=2.000000e-01 barrier_err=2.557281e+00
+     4   3.37241629e+06   2.5573e+00   3.4165e-03   1.0443e-01   -0.70      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=4 chain_s=0.239160 directions_s=0.272288 dir_max_s=0.050377 dir_sum_s=11.789112 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=4 gamma=1.000000e+00 wall_s=0.018531 trial_max_s=0.003953 trial_sum_s=0.846477 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=4 barrier_iteration=1 backward_s=2.775517266 forward_s=0.530145645 total_s=3.305662911 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=2.000000000e-01
+FILTERDDP_PROCS_CHUNKS iteration=5 chunks=63 reduce_s=0.695246 reduce_max_s=0.694530 top_s=0.510814 top_rounds=6 top_max_sum_s=0.506632 close_s=0.351013 close_max_s=0.350327
+FILTERDDP_ORIGINAL_PRIMAL iteration=5 barrier_iteration=1 original_max=3.774161538850e-12 primal_inf=2.148555242456e-03 objective=3.378185613835e+06
+FILTERDDP_PROCS_PASS iteration=5 barrier_iteration=1 stages=288 workers=63 rounds=8 combinations=705 start_s=0.172658 step1_s=0.610334 rounds_s=1.557161 step3_s=0.455127 total_s=2.795954 start_max_s=0.172428 pre_max_s=0.146961 pre_sum_s=31.936564 pair_max_s=1.551488 pair_sum_s=69.230053 post_max_s=0.100152 post_sum_s=24.340911 gc_sum_s=9.480159 gc_max_s=0.172370 objective=3.378185613835e+06 primal_inf=2.148555e-03 dual_inf=6.334702e-04 cs_inf=1.012335e-01 mu=2.000000e-01 barrier_err=2.148555e-03
+FILTERDDP_ITER_TIMING iteration=5 barrier_iteration=1 backward_s=2.796061219 forward_s=0.000000000 total_s=2.796061219 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=2.000000000e-01
+FILTERDDP_PROCS_CHUNKS iteration=5 chunks=63 reduce_s=0.692555 reduce_max_s=0.691826 top_s=0.507448 top_rounds=6 top_max_sum_s=0.503662 close_s=0.357638 close_max_s=0.356712
+FILTERDDP_ORIGINAL_PRIMAL iteration=5 barrier_iteration=2 original_max=3.774161538850e-12 primal_inf=2.148555242456e-03 objective=3.378185613835e+06
+FILTERDDP_PROCS_PASS iteration=5 barrier_iteration=2 stages=288 workers=63 rounds=8 combinations=705 start_s=0.109147 step1_s=0.603731 rounds_s=1.557707 step3_s=0.475365 total_s=2.746663 start_max_s=0.108560 pre_max_s=0.147449 pre_sum_s=31.466152 pair_max_s=1.552201 pair_sum_s=69.838972 post_max_s=0.105470 post_sum_s=25.781186 gc_sum_s=5.803108 gc_max_s=0.108521 objective=3.378185613835e+06 primal_inf=2.148555e-03 dual_inf=6.334702e-04 cs_inf=1.012335e-01 mu=4.000000e-02 barrier_err=8.098924e-02
+FILTERDDP_ITER_TIMING iteration=5 barrier_iteration=2 backward_s=2.746795788 forward_s=0.000000000 total_s=2.746795788 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=4.000000000e-02
+FILTERDDP_PROCS_CHUNKS iteration=5 chunks=63 reduce_s=0.699137 reduce_max_s=0.698731 top_s=0.518157 top_rounds=6 top_max_sum_s=0.514333 close_s=0.358782 close_max_s=0.358322
+FILTERDDP_ORIGINAL_PRIMAL iteration=5 barrier_iteration=3 original_max=3.774161538850e-12 primal_inf=2.148555242456e-03 objective=3.378185613835e+06
+FILTERDDP_PROCS_PASS iteration=5 barrier_iteration=3 stages=288 workers=63 rounds=8 combinations=705 start_s=0.107163 step1_s=0.611297 rounds_s=1.576143 step3_s=0.466960 total_s=2.762222 start_max_s=0.106572 pre_max_s=0.147175 pre_sum_s=31.953698 pair_max_s=1.571386 pair_sum_s=69.920564 post_max_s=0.103911 post_sum_s=25.189092 gc_sum_s=5.661244 gc_max_s=0.106534 objective=3.378185613835e+06 primal_inf=2.148555e-03 dual_inf=6.334702e-04 cs_inf=1.012335e-01 mu=8.000000e-03 barrier_err=9.718464e-02
+     5   3.37818561e+06   2.1486e-03   6.3347e-04   1.0123e-01   -2.10      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=5 chain_s=0.236793 directions_s=0.244678 dir_max_s=0.054389 dir_sum_s=13.138805 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=8.122344e-01
+FILTERDDP_PROCS_TRIAL iteration=5 gamma=1.000000e+00 wall_s=0.018082 trial_max_s=0.003696 trial_sum_s=0.811089 gc_sum_s=0.000000 rejected=0 gamma_z=8.122344e-01
+FILTERDDP_PROCS_TRIAL iteration=5 gamma=5.000000e-01 wall_s=0.020294 trial_max_s=0.004102 trial_sum_s=0.792208 gc_sum_s=0.000000 rejected=0 gamma_z=5.000000e-01
+FILTERDDP_ITER_TIMING iteration=5 barrier_iteration=3 backward_s=2.762319562 forward_s=0.520064123 total_s=3.282383685 outcome=accepted step_size=5.000000000e-01 backtracks=1 mu=8.000000000e-03
+FILTERDDP_PROCS_CHUNKS iteration=6 chunks=63 reduce_s=0.683275 reduce_max_s=0.682538 top_s=0.511583 top_rounds=6 top_max_sum_s=0.508231 close_s=0.346994 close_max_s=0.346425
+FILTERDDP_ORIGINAL_PRIMAL iteration=6 barrier_iteration=3 original_max=3.488431765675e-12 primal_inf=1.676767091289e+00 objective=3.090062111577e+06
+FILTERDDP_PROCS_PASS iteration=6 barrier_iteration=3 stages=288 workers=63 rounds=8 combinations=705 start_s=0.186160 step1_s=0.598148 rounds_s=1.541920 step3_s=0.477612 total_s=2.804507 start_max_s=0.185682 pre_max_s=0.146256 pre_sum_s=31.383210 pair_max_s=1.537194 pair_sum_s=68.652543 post_max_s=0.109827 post_sum_s=25.710682 gc_sum_s=10.505259 gc_max_s=0.185644 objective=3.090062111577e+06 primal_inf=1.676767e+00 dual_inf=1.629960e-02 cs_inf=9.508202e-02 mu=8.000000e-03 barrier_err=1.676767e+00
+     6   3.09006211e+06   1.6768e+00   1.6300e-02   9.5082e-02   -2.10      -     5.0000e-01   1
+FILTERDDP_PROCS_DIRECTIONS iteration=6 chain_s=0.239665 directions_s=0.241743 dir_max_s=0.055211 dir_sum_s=13.081120 gc_sum_s=0.000000 gamma_max=9.931106e-01 gamma_dual=8.186277e-01
+FILTERDDP_PROCS_TRIAL iteration=6 gamma=9.931106e-01 wall_s=0.018088 trial_max_s=0.003776 trial_sum_s=0.826317 gc_sum_s=0.000000 rejected=0 gamma_z=8.186277e-01
+FILTERDDP_ITER_TIMING iteration=6 barrier_iteration=3 backward_s=2.804605706 forward_s=0.499629404 total_s=3.304235110 outcome=accepted step_size=9.931105940e-01 backtracks=0 mu=8.000000000e-03
+FILTERDDP_PROCS_CHUNKS iteration=7 chunks=63 reduce_s=0.680990 reduce_max_s=0.680232 top_s=0.517973 top_rounds=6 top_max_sum_s=0.514593 close_s=0.347063 close_max_s=0.346313
+FILTERDDP_ORIGINAL_PRIMAL iteration=7 barrier_iteration=3 original_max=2.774974694475e-12 primal_inf=3.546789534978e+00 objective=2.780159854808e+06
+FILTERDDP_PROCS_PASS iteration=7 barrier_iteration=3 stages=288 workers=63 rounds=8 combinations=705 start_s=0.171846 step1_s=0.598170 rounds_s=1.546079 step3_s=0.477315 total_s=2.794075 start_max_s=0.171206 pre_max_s=0.141511 pre_sum_s=31.403776 pair_max_s=1.541138 pair_sum_s=68.871994 post_max_s=0.106347 post_sum_s=25.531561 gc_sum_s=9.345317 gc_max_s=0.171167 objective=2.780159854808e+06 primal_inf=3.546790e+00 dual_inf=5.891744e+03 cs_inf=3.944376e-02 mu=8.000000e-03 barrier_err=5.891744e+03
+     7   2.78015985e+06   3.5468e+00   5.8917e+03   3.9444e-02   -2.10      -     9.9311e-01   0
+FILTERDDP_PROCS_DIRECTIONS iteration=7 chain_s=0.238380 directions_s=0.251114 dir_max_s=0.057382 dir_sum_s=13.295524 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=7 gamma=1.000000e+00 wall_s=0.017682 trial_max_s=0.003714 trial_sum_s=0.813828 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=7 barrier_iteration=3 backward_s=2.794190608 forward_s=0.507305477 total_s=3.301496085 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=8.000000000e-03
+FILTERDDP_PROCS_CHUNKS iteration=8 chunks=63 reduce_s=0.684443 reduce_max_s=0.683706 top_s=0.504691 top_rounds=6 top_max_sum_s=0.500790 close_s=0.351384 close_max_s=0.350722
+FILTERDDP_ORIGINAL_PRIMAL iteration=8 barrier_iteration=3 original_max=1.136868377216e-12 primal_inf=4.369588622963e-01 objective=2.763066684955e+06
+FILTERDDP_PROCS_PASS iteration=8 barrier_iteration=3 stages=288 workers=63 rounds=8 combinations=705 start_s=0.176433 step1_s=0.593579 rounds_s=1.540581 step3_s=0.480253 total_s=2.791567 start_max_s=0.176117 pre_max_s=0.140961 pre_sum_s=31.285875 pair_max_s=1.535219 pair_sum_s=68.910278 post_max_s=0.106665 post_sum_s=25.811221 gc_sum_s=9.781937 gc_max_s=0.176073 objective=2.763066684955e+06 primal_inf=4.369589e-01 dual_inf=8.689181e-04 cs_inf=1.420028e-02 mu=8.000000e-03 barrier_err=4.369589e-01
+     8   2.76306668e+06   4.3696e-01   8.6892e-04   1.4200e-02   -2.10      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=8 chain_s=0.239764 directions_s=0.239432 dir_max_s=0.056899 dir_sum_s=12.369835 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=8 gamma=1.000000e+00 wall_s=0.018597 trial_max_s=0.003845 trial_sum_s=0.832252 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=8 barrier_iteration=3 backward_s=2.791706437 forward_s=0.497949967 total_s=3.289656404 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=8.000000000e-03
+FILTERDDP_PROCS_CHUNKS iteration=9 chunks=63 reduce_s=0.691151 reduce_max_s=0.690437 top_s=0.512388 top_rounds=6 top_max_sum_s=0.508469 close_s=0.354869 close_max_s=0.354192
+FILTERDDP_ORIGINAL_PRIMAL iteration=9 barrier_iteration=3 original_max=1.136868377216e-12 primal_inf=8.588350010996e-02 objective=2.762628135890e+06
+FILTERDDP_PROCS_PASS iteration=9 barrier_iteration=3 stages=288 workers=63 rounds=8 combinations=705 start_s=0.171889 step1_s=0.612830 rounds_s=1.558472 step3_s=0.465903 total_s=2.809929 start_max_s=0.171420 pre_max_s=0.146555 pre_sum_s=31.870663 pair_max_s=1.553098 pair_sum_s=69.425617 post_max_s=0.101062 post_sum_s=24.975942 gc_sum_s=9.304364 gc_max_s=0.171380 objective=2.762628135890e+06 primal_inf=8.588350e-02 dual_inf=4.131916e-06 cs_inf=8.676174e-03 mu=8.000000e-03 barrier_err=8.588350e-02
+     9   2.76262814e+06   8.5884e-02   4.1319e-06   8.6762e-03   -2.10      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=9 chain_s=0.239381 directions_s=0.235731 dir_max_s=0.054472 dir_sum_s=12.314428 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=9 gamma=1.000000e+00 wall_s=0.017640 trial_max_s=0.003601 trial_sum_s=0.817431 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=9 barrier_iteration=3 backward_s=2.810079329 forward_s=0.492895372 total_s=3.302974701 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=8.000000000e-03
+FILTERDDP_PROCS_CHUNKS iteration=10 chunks=63 reduce_s=0.693399 reduce_max_s=0.692687 top_s=0.518359 top_rounds=6 top_max_sum_s=0.514762 close_s=0.354251 close_max_s=0.353735
+FILTERDDP_ORIGINAL_PRIMAL iteration=10 barrier_iteration=3 original_max=1.136868377216e-12 primal_inf=4.276943263903e-04 objective=2.762592152967e+06
+FILTERDDP_PROCS_PASS iteration=10 barrier_iteration=3 stages=288 workers=63 rounds=8 combinations=705 start_s=0.172491 step1_s=0.596256 rounds_s=1.566061 step3_s=0.463010 total_s=2.798465 start_max_s=0.172037 pre_max_s=0.148740 pre_sum_s=31.471009 pair_max_s=1.561184 pair_sum_s=69.439742 post_max_s=0.103064 post_sum_s=24.130188 gc_sum_s=9.490425 gc_max_s=0.171998 objective=2.762592152967e+06 primal_inf=4.276943e-04 dual_inf=6.247533e-08 cs_inf=8.012718e-03 mu=8.000000e-03 barrier_err=4.276943e-04
+FILTERDDP_ITER_TIMING iteration=10 barrier_iteration=3 backward_s=2.798582983 forward_s=0.000000000 total_s=2.798582983 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=8.000000000e-03
+FILTERDDP_PROCS_CHUNKS iteration=10 chunks=63 reduce_s=0.693372 reduce_max_s=0.692689 top_s=0.519732 top_rounds=6 top_max_sum_s=0.516278 close_s=0.354780 close_max_s=0.354062
+FILTERDDP_ORIGINAL_PRIMAL iteration=10 barrier_iteration=4 original_max=1.136868377216e-12 primal_inf=4.276943263903e-04 objective=2.762592152967e+06
+FILTERDDP_PROCS_PASS iteration=10 barrier_iteration=4 stages=288 workers=63 rounds=8 combinations=705 start_s=0.107592 step1_s=0.601012 rounds_s=1.567948 step3_s=0.453003 total_s=2.730211 start_max_s=0.106900 pre_max_s=0.146054 pre_sum_s=31.283559 pair_max_s=1.563029 pair_sum_s=69.327608 post_max_s=0.100277 post_sum_s=24.265115 gc_sum_s=5.732170 gc_max_s=0.106862 objective=2.762592152967e+06 primal_inf=4.276943e-04 dual_inf=6.247533e-08 cs_inf=8.012718e-03 mu=1.600000e-03 barrier_err=6.412718e-03
+FILTERDDP_ITER_TIMING iteration=10 barrier_iteration=4 backward_s=2.730308611 forward_s=0.000000000 total_s=2.730308611 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=1.600000000e-03
+FILTERDDP_PROCS_CHUNKS iteration=10 chunks=63 reduce_s=0.689055 reduce_max_s=0.688478 top_s=0.517861 top_rounds=6 top_max_sum_s=0.513550 close_s=0.346648 close_max_s=0.345776
+FILTERDDP_ORIGINAL_PRIMAL iteration=10 barrier_iteration=5 original_max=1.136868377216e-12 primal_inf=4.276943263903e-04 objective=2.762592152967e+06
+FILTERDDP_PROCS_PASS iteration=10 barrier_iteration=5 stages=288 workers=63 rounds=8 combinations=705 start_s=0.109370 step1_s=0.593868 rounds_s=1.553627 step3_s=0.477268 total_s=2.734785 start_max_s=0.108777 pre_max_s=0.142762 pre_sum_s=31.138116 pair_max_s=1.547805 pair_sum_s=68.951986 post_max_s=0.109668 post_sum_s=25.027585 gc_sum_s=5.691084 gc_max_s=0.108740 objective=2.762592152967e+06 primal_inf=4.276943e-04 dual_inf=6.247533e-08 cs_inf=8.012718e-03 mu=3.200000e-04 barrier_err=7.692718e-03
+  iter     objective        pr_inf       du_inf       cs_inf     lg(μ)   lg(reg)    alpha     ls
+    10   2.76259215e+06   4.2769e-04   6.2475e-08   8.0127e-03   -3.49      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=10 chain_s=0.232606 directions_s=0.248999 dir_max_s=0.055844 dir_sum_s=13.144276 gc_sum_s=0.000000 gamma_max=9.627744e-01 gamma_dual=9.372642e-01
+FILTERDDP_PROCS_TRIAL iteration=10 gamma=9.627744e-01 wall_s=0.017792 trial_max_s=0.003692 trial_sum_s=0.807776 gc_sum_s=0.000000 rejected=0 gamma_z=9.372642e-01
+FILTERDDP_ITER_TIMING iteration=10 barrier_iteration=5 backward_s=2.734895154 forward_s=0.499534243 total_s=3.234429397 outcome=accepted step_size=9.627744031e-01 backtracks=0 mu=3.200000000e-04
+FILTERDDP_PROCS_CHUNKS iteration=11 chunks=63 reduce_s=0.674954 reduce_max_s=0.673963 top_s=0.507206 top_rounds=6 top_max_sum_s=0.503913 close_s=0.347428 close_max_s=0.346715
+FILTERDDP_ORIGINAL_PRIMAL iteration=11 barrier_iteration=5 original_max=1.364242052659e-12 primal_inf=1.826342515660e-01 objective=2.736876214539e+06
+FILTERDDP_PROCS_PASS iteration=11 barrier_iteration=5 stages=288 workers=63 rounds=8 combinations=705 start_s=0.177675 step1_s=0.587963 rounds_s=1.529652 step3_s=0.469736 total_s=2.765685 start_max_s=0.177193 pre_max_s=0.139832 pre_sum_s=31.057363 pair_max_s=1.524591 pair_sum_s=68.643673 post_max_s=0.104631 post_sum_s=24.428485 gc_sum_s=9.827156 gc_max_s=0.177137 objective=2.736876214539e+06 primal_inf=1.826343e-01 dual_inf=1.182567e+02 cs_inf=2.372010e-03 mu=3.200000e-04 barrier_err=1.182567e+02
+    11   2.73687621e+06   1.8263e-01   1.1826e+02   2.3720e-03   -3.49      -     9.6277e-01   0
+FILTERDDP_PROCS_DIRECTIONS iteration=11 chain_s=0.233183 directions_s=0.242464 dir_max_s=0.055944 dir_sum_s=13.030909 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=11 gamma=1.000000e+00 wall_s=0.017009 trial_max_s=0.003585 trial_sum_s=0.765360 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=11 barrier_iteration=5 backward_s=2.765781181 forward_s=0.492808176 total_s=3.258589357 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=3.200000000e-04
+FILTERDDP_PROCS_CHUNKS iteration=12 chunks=63 reduce_s=0.671793 reduce_max_s=0.670800 top_s=0.513968 top_rounds=6 top_max_sum_s=0.510636 close_s=0.343000 close_max_s=0.342553
+FILTERDDP_ORIGINAL_PRIMAL iteration=12 barrier_iteration=5 original_max=1.364242052659e-12 primal_inf=8.019240706895e-02 objective=2.735719406111e+06
+FILTERDDP_PROCS_PASS iteration=12 barrier_iteration=5 stages=288 workers=63 rounds=8 combinations=705 start_s=0.179154 step1_s=0.581500 rounds_s=1.528839 step3_s=0.458051 total_s=2.748203 start_max_s=0.178571 pre_max_s=0.137485 pre_sum_s=30.789606 pair_max_s=1.523989 pair_sum_s=68.190585 post_max_s=0.099626 post_sum_s=23.751014 gc_sum_s=9.860815 gc_max_s=0.178529 objective=2.735719406111e+06 primal_inf=8.019241e-02 dual_inf=2.462436e-06 cs_inf=7.637627e-04 mu=3.200000e-04 barrier_err=8.019241e-02
+    12   2.73571941e+06   8.0192e-02   2.4624e-06   7.6376e-04   -3.49      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=12 chain_s=0.230325 directions_s=0.222574 dir_max_s=0.050210 dir_sum_s=12.060956 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=12 gamma=1.000000e+00 wall_s=0.016449 trial_max_s=0.003697 trial_sum_s=0.768415 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=12 barrier_iteration=5 backward_s=2.748312310 forward_s=0.469473908 total_s=3.217786218 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=3.200000000e-04
+FILTERDDP_PROCS_CHUNKS iteration=13 chunks=63 reduce_s=0.679949 reduce_max_s=0.679579 top_s=0.514161 top_rounds=6 top_max_sum_s=0.511060 close_s=0.346519 close_max_s=0.345848
+FILTERDDP_ORIGINAL_PRIMAL iteration=13 barrier_iteration=5 original_max=1.136868377216e-12 primal_inf=2.617635583110e-03 objective=2.735712097438e+06
+FILTERDDP_PROCS_PASS iteration=13 barrier_iteration=5 stages=288 workers=63 rounds=8 combinations=705 start_s=0.164003 step1_s=0.579243 rounds_s=1.540682 step3_s=0.464370 total_s=2.749006 start_max_s=0.163395 pre_max_s=0.135495 pre_sum_s=30.604293 pair_max_s=1.536487 pair_sum_s=68.757184 post_max_s=0.105849 post_sum_s=24.261292 gc_sum_s=8.911658 gc_max_s=0.163352 objective=2.735712097438e+06 primal_inf=2.617636e-03 dual_inf=3.245892e-07 cs_inf=3.844566e-04 mu=3.200000e-04 barrier_err=2.617636e-03
+FILTERDDP_ITER_TIMING iteration=13 barrier_iteration=5 backward_s=2.749144952 forward_s=0.000000000 total_s=2.749144952 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=3.200000000e-04
+FILTERDDP_PROCS_CHUNKS iteration=13 chunks=63 reduce_s=0.685410 reduce_max_s=0.684965 top_s=0.515006 top_rounds=6 top_max_sum_s=0.512099 close_s=0.349618 close_max_s=0.348912
+FILTERDDP_ORIGINAL_PRIMAL iteration=13 barrier_iteration=6 original_max=1.136868377216e-12 primal_inf=2.617635583110e-03 objective=2.735712097438e+06
+FILTERDDP_PROCS_PASS iteration=13 barrier_iteration=6 stages=288 workers=63 rounds=8 combinations=705 start_s=0.101014 step1_s=0.582748 rounds_s=1.550099 step3_s=0.457137 total_s=2.691657 start_max_s=0.100693 pre_max_s=0.137166 pre_sum_s=30.715509 pair_max_s=1.545976 pair_sum_s=68.799503 post_max_s=0.097106 post_sum_s=23.753174 gc_sum_s=5.219257 gc_max_s=0.100640 objective=2.735712097438e+06 primal_inf=2.617636e-03 dual_inf=3.245892e-07 cs_inf=3.844566e-04 mu=6.400000e-05 barrier_err=2.617636e-03
+    13   2.73571210e+06   2.6176e-03   3.2459e-07   3.8446e-04   -4.19      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=13 chain_s=0.228494 directions_s=0.239728 dir_max_s=0.054340 dir_sum_s=12.908630 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=13 gamma=1.000000e+00 wall_s=0.016390 trial_max_s=0.003379 trial_sum_s=0.732849 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=13 barrier_iteration=6 backward_s=2.691758000 forward_s=0.484765427 total_s=3.176523427 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=6.400000000e-05
+FILTERDDP_PROCS_CHUNKS iteration=14 chunks=63 reduce_s=0.678893 reduce_max_s=0.678413 top_s=0.500305 top_rounds=6 top_max_sum_s=0.496620 close_s=0.340650 close_max_s=0.340043
+FILTERDDP_ORIGINAL_PRIMAL iteration=14 barrier_iteration=6 original_max=1.136868377216e-12 primal_inf=3.509704371353e-03 objective=2.734816749203e+06
+FILTERDDP_PROCS_PASS iteration=14 barrier_iteration=6 stages=288 workers=63 rounds=8 combinations=705 start_s=0.178242 step1_s=0.579019 rounds_s=1.519901 step3_s=0.462161 total_s=2.740030 start_max_s=0.177632 pre_max_s=0.137978 pre_sum_s=30.388356 pair_max_s=1.515077 pair_sum_s=68.067585 post_max_s=0.108752 post_sum_s=24.408475 gc_sum_s=10.000280 gc_max_s=0.177594 objective=2.734816749203e+06 primal_inf=3.509704e-03 dual_inf=6.432854e-07 cs_inf=1.307769e-04 mu=6.400000e-05 barrier_err=3.509704e-03
+    14   2.73481675e+06   3.5097e-03   6.4329e-07   1.3078e-04   -4.19      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=14 chain_s=0.230757 directions_s=0.227696 dir_max_s=0.054521 dir_sum_s=12.134713 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=14 gamma=1.000000e+00 wall_s=0.016979 trial_max_s=0.003532 trial_sum_s=0.759337 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=14 barrier_iteration=6 backward_s=2.740164496 forward_s=0.475573323 total_s=3.215737819 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=6.400000000e-05
+FILTERDDP_PROCS_CHUNKS iteration=15 chunks=63 reduce_s=0.673002 reduce_max_s=0.672458 top_s=0.492704 top_rounds=6 top_max_sum_s=0.489660 close_s=0.338750 close_max_s=0.338331
+FILTERDDP_ORIGINAL_PRIMAL iteration=15 barrier_iteration=6 original_max=1.136868377216e-12 primal_inf=2.493491377464e-04 objective=2.734816090495e+06
+FILTERDDP_PROCS_PASS iteration=15 barrier_iteration=6 stages=288 workers=63 rounds=8 combinations=705 start_s=0.170080 step1_s=0.583661 rounds_s=1.504521 step3_s=0.444686 total_s=2.703599 start_max_s=0.169485 pre_max_s=0.138530 pre_sum_s=30.579520 pair_max_s=1.500449 pair_sum_s=68.033965 post_max_s=0.098373 post_sum_s=23.741539 gc_sum_s=9.300687 gc_max_s=0.169434 objective=2.734816090495e+06 primal_inf=2.493491e-04 dual_inf=2.216249e-08 cs_inf=7.252382e-05 mu=6.400000e-05 barrier_err=2.493491e-04
+FILTERDDP_ITER_TIMING iteration=15 barrier_iteration=6 backward_s=2.703716055 forward_s=0.000000000 total_s=2.703716055 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=6.400000000e-05
+FILTERDDP_PROCS_CHUNKS iteration=15 chunks=63 reduce_s=0.677057 reduce_max_s=0.676672 top_s=0.512761 top_rounds=6 top_max_sum_s=0.508963 close_s=0.338835 close_max_s=0.338379
+FILTERDDP_ORIGINAL_PRIMAL iteration=15 barrier_iteration=7 original_max=1.136868377216e-12 primal_inf=2.493491377464e-04 objective=2.734816090495e+06
+FILTERDDP_PROCS_PASS iteration=15 barrier_iteration=7 stages=288 workers=63 rounds=8 combinations=705 start_s=0.105854 step1_s=0.578574 rounds_s=1.528721 step3_s=0.451277 total_s=2.665076 start_max_s=0.105289 pre_max_s=0.133849 pre_sum_s=30.177836 pair_max_s=1.524014 pair_sum_s=67.715034 post_max_s=0.098095 post_sum_s=23.491707 gc_sum_s=5.641397 gc_max_s=0.105256 objective=2.734816090495e+06 primal_inf=2.493491e-04 dual_inf=2.216249e-08 cs_inf=7.252382e-05 mu=9.277180e-06 barrier_err=2.493491e-04
+    15   2.73481609e+06   2.4935e-04   2.2162e-08   7.2524e-05   -5.03      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=15 chain_s=0.229288 directions_s=0.242046 dir_max_s=0.054969 dir_sum_s=12.973760 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=15 gamma=1.000000e+00 wall_s=0.016551 trial_max_s=0.003478 trial_sum_s=0.730141 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=15 barrier_iteration=7 backward_s=2.665187112 forward_s=0.488026638 total_s=3.153213750 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=9.277179695e-06
+FILTERDDP_PROCS_CHUNKS iteration=16 chunks=63 reduce_s=0.683907 reduce_max_s=0.683496 top_s=0.513665 top_rounds=6 top_max_sum_s=0.510334 close_s=0.343529 close_max_s=0.342787
+FILTERDDP_ORIGINAL_PRIMAL iteration=16 barrier_iteration=7 original_max=1.136868377216e-12 primal_inf=4.162890356980e-04 objective=2.734625025061e+06
+FILTERDDP_PROCS_PASS iteration=16 barrier_iteration=7 stages=288 workers=63 rounds=8 combinations=705 start_s=0.178416 step1_s=0.571166 rounds_s=1.541166 step3_s=0.452028 total_s=2.743444 start_max_s=0.178183 pre_max_s=0.138054 pre_sum_s=30.393942 pair_max_s=1.536618 pair_sum_s=68.387372 post_max_s=0.106145 post_sum_s=23.750156 gc_sum_s=9.997372 gc_max_s=0.178131 objective=2.734625025061e+06 primal_inf=4.162890e-04 dual_inf=4.735229e-08 cs_inf=2.306452e-05 mu=9.277180e-06 barrier_err=4.162890e-04
+    16   2.73462503e+06   4.1629e-04   4.7352e-08   2.3065e-05   -5.03      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=16 chain_s=0.230342 directions_s=0.223330 dir_max_s=0.052582 dir_sum_s=12.180155 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=16 gamma=1.000000e+00 wall_s=0.016696 trial_max_s=0.003577 trial_sum_s=0.763268 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=16 barrier_iteration=7 backward_s=2.743557267 forward_s=0.470506478 total_s=3.214063745 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=9.277179695e-06
+FILTERDDP_PROCS_CHUNKS iteration=17 chunks=63 reduce_s=0.686144 reduce_max_s=0.685340 top_s=0.512501 top_rounds=6 top_max_sum_s=0.509396 close_s=0.346276 close_max_s=0.345523
+FILTERDDP_ORIGINAL_PRIMAL iteration=17 barrier_iteration=7 original_max=1.136868377216e-12 primal_inf=7.487498313985e-05 objective=2.734624982010e+06
+FILTERDDP_PROCS_PASS iteration=17 barrier_iteration=7 stages=288 workers=63 rounds=8 combinations=705 start_s=0.173017 step1_s=0.587643 rounds_s=1.544998 step3_s=0.452593 total_s=2.758940 start_max_s=0.172374 pre_max_s=0.138616 pre_sum_s=30.696757 pair_max_s=1.540259 pair_sum_s=68.699784 post_max_s=0.095079 post_sum_s=23.384084 gc_sum_s=9.426360 gc_max_s=0.172333 objective=2.734624982010e+06 primal_inf=7.487498e-05 dual_inf=2.153345e-09 cs_inf=1.133728e-05 mu=9.277180e-06 barrier_err=7.487498e-05
+FILTERDDP_ITER_TIMING iteration=17 barrier_iteration=7 backward_s=2.759050882 forward_s=0.000000000 total_s=2.759050882 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=9.277179695e-06
+FILTERDDP_PROCS_CHUNKS iteration=17 chunks=63 reduce_s=0.688199 reduce_max_s=0.687461 top_s=0.510378 top_rounds=6 top_max_sum_s=0.506482 close_s=0.351946 close_max_s=0.351187
+FILTERDDP_ORIGINAL_PRIMAL iteration=17 barrier_iteration=8 original_max=1.136868377216e-12 primal_inf=7.487498313985e-05 objective=2.734624982010e+06
+FILTERDDP_PROCS_PASS iteration=17 barrier_iteration=8 stages=288 workers=63 rounds=8 combinations=705 start_s=0.104795 step1_s=0.578274 rounds_s=1.550597 step3_s=0.454148 total_s=2.688477 start_max_s=0.104224 pre_max_s=0.135681 pre_sum_s=30.409749 pair_max_s=1.545130 pair_sum_s=69.012408 post_max_s=0.099192 post_sum_s=24.004030 gc_sum_s=5.496080 gc_max_s=0.104188 objective=2.734624982010e+06 primal_inf=7.487498e-05 dual_inf=2.153345e-09 cs_inf=1.133728e-05 mu=9.139010e-07 barrier_err=7.487498e-05
+    17   2.73462498e+06   7.4875e-05   2.1533e-09   1.1337e-05   -6.04      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=17 chain_s=0.231225 directions_s=0.243168 dir_max_s=0.057134 dir_sum_s=13.022762 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=17 gamma=1.000000e+00 wall_s=0.016892 trial_max_s=0.003555 trial_sum_s=0.763161 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=17 barrier_iteration=8 backward_s=2.688583698 forward_s=0.491432687 total_s=3.180016385 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=9.139010210e-07
+FILTERDDP_PROCS_CHUNKS iteration=18 chunks=63 reduce_s=0.692792 reduce_max_s=0.692107 top_s=0.515939 top_rounds=6 top_max_sum_s=0.511596 close_s=0.350191 close_max_s=0.349602
+FILTERDDP_ORIGINAL_PRIMAL iteration=18 barrier_iteration=8 original_max=1.136868377216e-12 primal_inf=4.237361175363e-05 objective=2.734595802729e+06
+FILTERDDP_PROCS_PASS iteration=18 barrier_iteration=8 stages=288 workers=63 rounds=8 combinations=705 start_s=0.168771 step1_s=0.587803 rounds_s=1.559013 step3_s=0.450938 total_s=2.767203 start_max_s=0.168274 pre_max_s=0.141674 pre_sum_s=30.808806 pair_max_s=1.553305 pair_sum_s=69.262687 post_max_s=0.096570 post_sum_s=23.606647 gc_sum_s=9.482352 gc_max_s=0.168232 objective=2.734595802729e+06 primal_inf=4.237361e-05 dual_inf=2.278572e-09 cs_inf=3.309633e-06 mu=9.139010e-07 barrier_err=4.237361e-05
+    18   2.73459580e+06   4.2374e-05   2.2786e-09   3.3096e-06   -6.04      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=18 chain_s=0.233257 directions_s=0.223719 dir_max_s=0.051367 dir_sum_s=12.090849 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=18 gamma=1.000000e+00 wall_s=0.017088 trial_max_s=0.003653 trial_sum_s=0.773782 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=18 barrier_iteration=8 backward_s=2.767306721 forward_s=0.474227867 total_s=3.241534588 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=9.139010210e-07
+FILTERDDP_PROCS_CHUNKS iteration=19 chunks=63 reduce_s=0.689569 reduce_max_s=0.689024 top_s=0.517196 top_rounds=6 top_max_sum_s=0.512661 close_s=0.343319 close_max_s=0.342737
+FILTERDDP_ORIGINAL_PRIMAL iteration=19 barrier_iteration=8 original_max=1.364242052659e-12 primal_inf=1.294227490723e-06 objective=2.734595800464e+06
+FILTERDDP_PROCS_PASS iteration=19 barrier_iteration=8 stages=288 workers=63 rounds=8 combinations=705 start_s=0.171240 step1_s=0.584248 rounds_s=1.550150 step3_s=0.457439 total_s=2.763776 start_max_s=0.170879 pre_max_s=0.139900 pre_sum_s=30.834812 pair_max_s=1.544422 pair_sum_s=68.924430 post_max_s=0.105901 post_sum_s=23.919498 gc_sum_s=9.375514 gc_max_s=0.170838 objective=2.734595800464e+06 primal_inf=1.294227e-06 dual_inf=6.016183e-10 cs_inf=1.347447e-06 mu=9.139010e-07 barrier_err=1.294227e-06
+FILTERDDP_ITER_TIMING iteration=19 barrier_iteration=8 backward_s=2.763922028 forward_s=0.000000000 total_s=2.763922028 outcome=barrier_update step_size=1.000000000e+00 backtracks=0 mu=9.139010210e-07
+FILTERDDP_PROCS_CHUNKS iteration=19 chunks=63 reduce_s=0.685685 reduce_max_s=0.685190 top_s=0.499468 top_rounds=6 top_max_sum_s=0.496503 close_s=0.340069 close_max_s=0.339648
+FILTERDDP_ORIGINAL_PRIMAL iteration=19 barrier_iteration=9 original_max=1.364242052659e-12 primal_inf=1.294227490723e-06 objective=2.734595800464e+06
+FILTERDDP_PROCS_PASS iteration=19 barrier_iteration=9 stages=288 workers=63 rounds=8 combinations=705 start_s=0.105515 step1_s=0.575879 rounds_s=1.525288 step3_s=0.471512 total_s=2.678844 start_max_s=0.105082 pre_max_s=0.134567 pre_sum_s=30.536139 pair_max_s=1.521340 pair_sum_s=68.759680 post_max_s=0.100138 post_sum_s=23.919921 gc_sum_s=5.650514 gc_max_s=0.105049 objective=2.734595800464e+06 primal_inf=1.294227e-06 dual_inf=6.016183e-10 cs_inf=1.347447e-06 mu=1.000000e-07 barrier_err=1.294227e-06
+    19   2.73459580e+06   1.2942e-06   6.0162e-10   1.3474e-06   -7.00      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=19 chain_s=0.233824 directions_s=0.241698 dir_max_s=0.070606 dir_sum_s=13.035925 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=19 gamma=1.000000e+00 wall_s=0.016588 trial_max_s=0.003886 trial_sum_s=0.760348 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=19 barrier_iteration=9 backward_s=2.678953696 forward_s=0.492263154 total_s=3.171216850 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=1.000000000e-07
+FILTERDDP_PROCS_CHUNKS iteration=20 chunks=63 reduce_s=0.682970 reduce_max_s=0.682040 top_s=0.505242 top_rounds=6 top_max_sum_s=0.502479 close_s=0.349827 close_max_s=0.349184
+FILTERDDP_ORIGINAL_PRIMAL iteration=20 barrier_iteration=9 original_max=2.046363078989e-12 primal_inf=1.006301446727e-06 objective=2.734592961473e+06
+FILTERDDP_PROCS_PASS iteration=20 barrier_iteration=9 stages=288 workers=63 rounds=8 combinations=705 start_s=0.188820 step1_s=0.580342 rounds_s=1.538109 step3_s=0.462589 total_s=2.770509 start_max_s=0.188624 pre_max_s=0.139496 pre_sum_s=30.884975 pair_max_s=1.533702 pair_sum_s=68.947565 post_max_s=0.110868 post_sum_s=24.133356 gc_sum_s=10.510392 gc_max_s=0.188566 objective=2.734592961473e+06 primal_inf=1.006301e-06 dual_inf=6.085354e-10 cs_inf=3.887119e-07 mu=1.000000e-07 barrier_err=1.006301e-06
+  iter     objective        pr_inf       du_inf       cs_inf     lg(μ)   lg(reg)    alpha     ls
+    20   2.73459296e+06   1.0063e-06   6.0854e-10   3.8871e-07   -7.00      -     1.0000e+00   0
+FILTERDDP_PROCS_DIRECTIONS iteration=20 chain_s=0.232814 directions_s=0.226920 dir_max_s=0.051300 dir_sum_s=12.313501 gc_sum_s=0.000000 gamma_max=1.000000e+00 gamma_dual=1.000000e+00
+FILTERDDP_PROCS_TRIAL iteration=20 gamma=1.000000e+00 wall_s=0.017470 trial_max_s=0.004790 trial_sum_s=0.797075 gc_sum_s=0.000000 rejected=0 gamma_z=1.000000e+00
+FILTERDDP_ITER_TIMING iteration=20 barrier_iteration=9 backward_s=2.770603642 forward_s=0.477357404 total_s=3.247961046 outcome=accepted step_size=1.000000000e+00 backtracks=0 mu=1.000000000e-07
+FILTERDDP_PROCS_CHUNKS iteration=21 chunks=63 reduce_s=0.695826 reduce_max_s=0.695121 top_s=0.507649 top_rounds=6 top_max_sum_s=0.503605 close_s=0.343692 close_max_s=0.342953
+FILTERDDP_ORIGINAL_PRIMAL iteration=21 barrier_iteration=9 original_max=1.364242052659e-12 primal_inf=9.999347002684e-08 objective=2.734592961308e+06
+FILTERDDP_PROCS_PASS iteration=21 barrier_iteration=9 stages=288 workers=63 rounds=8 combinations=705 start_s=0.174745 step1_s=0.597416 rounds_s=1.547217 step3_s=0.452001 total_s=2.772043 start_max_s=0.174251 pre_max_s=0.143533 pre_sum_s=31.730183 pair_max_s=1.541679 pair_sum_s=69.438729 post_max_s=0.102928 post_sum_s=24.211672 gc_sum_s=9.694138 gc_max_s=0.174209 objective=2.734592961308e+06 primal_inf=9.999347e-08 dual_inf=4.772351e-09 cs_inf=1.536082e-07 mu=1.000000e-07 barrier_err=9.999347e-08
+FILTERDDP_ITER_TIMING iteration=21 barrier_iteration=9 backward_s=2.772153872 forward_s=0.000000000 total_s=2.772153872 outcome=converged step_size=1.000000000e+00 backtracks=0 mu=1.000000000e-07
+FILTERDDP_PROCS_MEMORY coordinator_maxrss_mib=7108.8 worker_maxrss_mib_max=4798.8 worker_maxrss_mib_sum=246179.8
+    21   2.73459296e+06   9.9993e-08   4.7724e-09   1.5361e-07   -7.00      -     1.0000e+00   0
+
+
+EXIT: Optimal solution found.
+
+solve complete: 98.468 s, iterations=21, status=0
+FILTERDDP_GC_TIME gc_s=0.260 collected_before_solve=1
+FILTERDDP_MEMORY_PEAK maxrss_mib=7108.8
+final residuals: primal=9.999347002684e-08 dual=4.772351402949e-09 complementarity=1.536081503975e-07
+saved_solution=/weka/data/lab/dubey/aryan.jha/kamiak_jobs/onebyone_dec30/v2/repo/problems/mpopf/spar_ddp/results/network_filterddp/filterddp_solution_large10kC_1ph_T288_periodic_CBsystem_eta0.95.jls
+FilterDDP objective=2734592.961308390833 max_equality_residual=9.999e-08
+BATTERY_LOSSES eta=0.95 lost_kwh=165386.1577 charge_and_discharge_max_kw=2.320e-04 battery_periods=0 of 293760
+BOUND_CHECK screen=substation,vupper,ell,psubs voltages below=0 above=0 worst_violation=0.000e+00 min_ell=7.597e-05 min_P_Subs=4.230e+02
