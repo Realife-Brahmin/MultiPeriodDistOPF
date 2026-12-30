@@ -27,7 +27,8 @@ for s in SYSTEMS:
             log = next(job.glob(f"fddp_*_{arm}_r{rep}.log")).read_text(errors="replace")
             part = lambda k: sum(map(float, re.findall(rf"FILTERDDP_PROCS_PASS .*? {k}=([\d.]+)", log)))
             own, merges, total = part("step1_s"), part("rounds_s"), part("total_s")
-            rows.append(dict(system=s, T=T, arm=arm, repeat=rep, time_s=t, iterations=it, status=status, objective=obj,
+            workers = set(re.findall(r"FILTERDDP_PROCS_PASS .*? workers=(\d+)", log)); assert len(workers) == 1, (job, workers)
+            rows.append(dict(system=s, T=T, arm=arm, repeat=rep, workers=workers.pop(), time_s=t, iterations=it, status=status, objective=obj,
                              simultaneous_kw=simul, below=low, above=high, opendss=check, pair=pair and pair[1],
                              own_s=f"{own:.3f}", merges_s=f"{merges:.3f}", other_s=f"{total - own - merges:.3f}"))
 with open(here / "runs.csv", "w", newline="") as f:

@@ -9,6 +9,8 @@ near_s, near_iteration: first iterate within 0.1% of MA97's final objective with
 model's residual within 1e-6 (ieee123) or 1e-5 (campaign_score.py's rule and clocks).
 original_residual: at the end. peak_mib: Ipopt's process, or DDP's largest worker; DDP's
 coordinator is in coordinator_mib. Peaks cover the whole process life, warm-up included.
+workers: DDP's worker processes as its own log reports them at every pass (the coordinator is one
+more process); empty for Ipopt, which is one process on one thread.
 """
 import csv, gzip, re, statistics, sys
 from collections import defaultdict
@@ -36,6 +38,8 @@ for job in sorted(src.glob("*/jobs/*/summary.txt")):
         recs, _ = ddp_records(text) if ddp else ipopt_records(text, f.with_name(f.stem + "_internal.log"))
         records.append(recs)
         mem = lambda p: (re.findall(p, text) or [""])[-1]
+        workers = sorted(set(re.findall(r"FILTERDDP_PROCS_PASS .*? workers=(\d+)", text)))
+        assert len(workers) == (1 if ddp else 0), (f, workers)
         rows.append(dict(system=system, T=int(T), solver=arm, repeat=int(rep),
                          full_s=get(r"solve complete: ([0-9.]+) s", r"solve_time_s=([0-9.]+)"),
                          iterations=get(r"iterations=(\d+)"), status=get(r"status=(\w+)"),
@@ -44,7 +48,8 @@ for job in sorted(src.glob("*/jobs/*/summary.txt")):
                          wall_s=wall, job=name, jobid=jobid, commit=commit[:8], near_s="", near_iteration="",
                          original_residual=f"{recs[-1]['original']:.3e}",
                          peak_mib=mem(r"worker_maxrss_mib_max=([\d.]+)" if ddp else r"CENTRAL_IPOPT_MEMORY maxrss_mib=([\d.]+)"),
-                         coordinator_mib=mem(r"coordinator_maxrss_mib=([\d.]+)") if ddp else ""))
+                         coordinator_mib=mem(r"coordinator_maxrss_mib=([\d.]+)") if ddp else "",
+                         workers=workers[0] if ddp else ""))
     dest = out / name; dest.mkdir(parents=True, exist_ok=True)
     (dest / "base_commit.txt").write_text(commit + "\n")
     for f in d.iterdir():
