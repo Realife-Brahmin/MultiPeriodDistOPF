@@ -242,7 +242,7 @@ function pw_combine(t::Int, mid::Int, yval::Bool, last::Bool)
 end
 
 # Step 3 of period t, with the value function of period t+1 (in its segment).
-function pw_step3(t::Int, μ::Float64, λ::Vector{Float64}, last::Bool)
+function pw_step3(t::Int, μ::Float64, λ::Vector{Float64}, last::Bool, upper::Bool=false)
     W = _PW[]; s = W.solver
     t0 = time_ns(); g0 = _pw_gc()
     S = W.S[t]
@@ -250,7 +250,7 @@ function pw_step3(t::Int, μ::Float64, λ::Vector{Float64}, last::Bool)
         R = _pp_solve(S, last ? _BV_END[]::BVVal : BVVal((_BV_SLOTS[t+1]::BVElem).val))
     else
         Vn = last ? _PP_END[] : PintVal(_PP_SLOTS[t+1].Maa, _PP_SLOTS[t+1].ma)
-        last || !_procs_onebyone() || LinearAlgebra.copytri!(Vn.V, 'U')     # this period is its only reader
+        upper && !last && LinearAlgebra.copytri!(Vn.V, 'U')     # closed one by one; this period is its only reader
         R = _pp_solve(S, Vn.v, Vn.V)
     end
     isnothing(R) && return nothing
@@ -320,7 +320,10 @@ end
 # FILTERDDP_PROCS_ONEBYONE=1 (dense value functions): no merges at all. One worker
 # closes the periods from the last to the first (the ordinary recursion), with
 # the BLAS threads of the other workers' cores, which have nothing to do between
-# steps 1 and 3: P + 1 threads, at most FILTERDDP_PROCS_ONEBYONE_THREADS (32).
+# steps 1 and 3: one thread for every 32 batteries, at most P + 1
+# (FILTERDDP_PROCS_ONEBYONE_THREADS sets another number).
+# FILTERDDP_PROCS_ONEBYONE=auto: every solve takes the merges in its first pass,
+# this in its second, and from the third on whichever was faster.
 # A closing is about 2.33 n_B^3 operations against 6.33 for a merge, and T of
 # them replace the rounds' (T/2) log2(T) merges and more; but only the matrix
 # algebra inside a closing runs in parallel. So what is left in sequence is kept
@@ -328,16 +331,14 @@ end
 # only upper triangles are formed, and step 3 of period t, on its own worker,
 # fills in the lower triangle of the one value function it reads.
 # Same recursion, other order of operations: iterates agree to rounding.
-_procs_onebyone() = get(ENV, "FILTERDDP_PROCS_ONEBYONE", "0") != "0"
-_procs_onebyone_threads(P::Int) = clamp(P + 1, 1, max(1, parse(Int, get(ENV, "FILTERDDP_PROCS_ONEBYONE_THREADS", "32"))))
+_procs_onebyone() = get(ENV, "FILTERDDP_PROCS_ONEBYONE", "0")                  # "0", "1" or "auto"
+_procs_onebyone_threads(P::Int, n::Int) = clamp(parse(Int, get(ENV, "FILTERDDP_PROCS_ONEBYONE_THREADS", string(n ÷ 32))), 1, P + 1)
 
 # x closed with the value function y, only y's upper triangle being valid; on
 # return x.Maa (upper triangle) and x.ma are the value function before x.
 function _pp_close_upper!(x::PintElem, y::PintVal, K::Matrix{Float64}, g::Vector{Float64})
-    n = length(g); Mbb = x.Mbb; V = y.V
-    @inbounds for j in 1:n
-        @simd for i in 1:j; K[i, j] = Mbb[i, j] + V[i, j]; end
-    end
+    n = length(g); V = y.V
+    BLAS.blascopy!(n * n, x.Mbb, 1, K, 1); BLAS.axpy!(n * n, 1.0, V, 1, K, 1)      # threaded; K's lower triangle is not used
     g .= x.mb .+ y.v
     _, info = LAPACK.potrf!('U', K)
     if info != 0
@@ -463,6 +464,7 @@ mutable struct ProcsMain
     exits::Int                   # solves finished so far
     bv_sweep::Union{Nothing, Int}    # feeder blocks recurred by the workers (their number; 0: not; asked once, after the first step 1)
     chunks::Vector{UnitRange{Int}}   # FILTERDDP_PROCS_CHUNKED: the periods of each chunk (chunk c on worker c); empty: rounds
+    tries::Vector{Float64}       # FILTERDDP_PROCS_ONEBYONE=auto: this solve's first two times, merges and one by one
 end
 const _PM = Ref{Any}(nothing)
 
@@ -510,9 +512,13 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
     isval = falses(N + 1); isval[N+1] = true
     rounds = 0; merges = 0; pair_sum = 0.0; pair_max = 0.0; pair_gc = 0.0; pair_gc_max = 0.0
     n = N + 1; h = 1
+    fresh && empty!(M.tries)
+    how = _procs_onebyone()
+    onebyone = how == "auto" ? (length(M.tries) < 2 ? length(M.tries) == 1 : M.tries[2] < M.tries[1]) : how != "0"
     if M.bv_sweep === nothing
         M.bv_sweep = remotecall_fetch(pw_bv_sweep_here, M.pids[1])
     end
+    M.bv_sweep > 0 && (onebyone = false)
     if M.bv_sweep > 0
         # feeder blocks (FILTERDDP_VALUE_BLOCKS): the ordinary recursion, the
         # feeders split over the workers, all reading the shared segments
@@ -525,8 +531,8 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
         pair_sum = sum(r.el for r in res); pair_max = maximum(r.el for r in res)
         pair_gc = sum(r.gc for r in res); pair_gc_max = maximum(r.gc for r in res)
         h = n
-    elseif _procs_onebyone()
-        r = remotecall_fetch(pw_onebyone, M.pids[1], N, _procs_onebyone_threads(length(M.pids)))
+    elseif onebyone
+        r = remotecall_fetch(pw_onebyone, M.pids[1], N, _procs_onebyone_threads(length(M.pids), nx))
         merges = N; pair_sum = pair_max = r.el; pair_gc = pair_gc_max = r.gc
         h = n
     elseif !isempty(M.chunks)
@@ -595,6 +601,11 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
         h *= 2
     end
     t_2 = time_ns()
+    if how == "auto" && M.bv_sweep == 0 && length(M.tries) < 2
+        push!(M.tries, (t_2 - t_1) / 1e9)
+        length(M.tries) == 2 && @printf("FILTERDDP_PROCS_CHOICE merges_s=%.6f onebyone_s=%.6f taken=%s\n",
+                                        M.tries[1], M.tries[2], M.tries[2] < M.tries[1] ? "onebyone" : "merges")
+    end
     isempty(get(ENV,"FILTERDDP_VALUE_GROUPING","")) || vg_reference_after(M.shared,nx,value_ref,d.k,d.j)
 
     # the multiplier recursion of the dual residual (vectors only; f_x is the identity)
@@ -607,7 +618,7 @@ function procs_backward_pass!(solver::SPARDDP.Solver{T, nx, nu, nc}, ocp, traj, 
     end
 
     # 3. every period with the value function after it
-    r3 = _pm_all((t, w) -> remotecall_fetch(pw_step3, w, t, μ, λs[t], t == N), M, N)
+    r3 = _pm_all((t, w) -> remotecall_fetch(pw_step3, w, t, μ, λs[t], t == N, onebyone), M, N)
     if any(isnothing, r3)
         d.status = 1
         @printf("FILTERDDP_PROCS_FAIL iteration=%d step=3 periods=%s\n", d.k, string(findall(isnothing, r3)))
@@ -763,7 +774,7 @@ function procs_install(system::String, T::Int, nx::Int; data=nothing)
     bv && (len = min(len, bv_block_length(data)))
     # chunked scan: consecutive periods per worker, chunk c on worker c, and a summary segment per chunk
     chunks = UnitRange{Int}[]
-    if _procs_chunked() && !_procs_onebyone() && !bv && T > length(pids)
+    if _procs_chunked() && _procs_onebyone() != "1" && !bv && T > length(pids)
         P = length(pids)
         # Only where it is shallower: the rounds' depth is the sum over rounds of
         # ceil(combinations / workers); the chunked scan's is (chunk - 1) full
@@ -789,8 +800,8 @@ function procs_install(system::String, T::Int, nx::Int; data=nothing)
     @sync for (i, p) in enumerate(pids)
         @async info[i] = remotecall_fetch(procs_worker_setup, p, system, T, findall(==(p), owner), shared, sums)
     end
-    _PM[] = ProcsMain(pids, owner, shared, -1, Float64[], 0, nothing, chunks)
-    _procs_onebyone() && println("PROCS_ONEBYONE: ", bv ? "not used (feeder blocks)" : "periods closed in sequence with $(_procs_onebyone_threads(length(pids))) BLAS threads")
+    _PM[] = ProcsMain(pids, owner, shared, -1, Float64[], 0, nothing, chunks, Float64[])
+    _procs_onebyone() == "0" || println("PROCS_ONEBYONE: ", _procs_onebyone(), bv ? ", not used (feeder blocks)" : ", periods closed in sequence with $(_procs_onebyone_threads(length(pids), nx)) BLAS threads")
     isempty(chunks) || println("PROCS_CHUNKED: ", length(chunks), " chunks of ", minimum(length, chunks), "-", maximum(length, chunks), " periods")
     SPARDDP.BACKWARD_PASS_HOOK[] = procs_backward_pass!
     SPARDDP.AFFINE_DIRECTIONS_HOOK[] = procs_affine_directions
