@@ -1,9 +1,10 @@
 """One row per finished solve of the lossy campaign: DDP, MA57 and MA97 each kept in full
 (the faster of the two Ipopt solvers is picked only when a table is made, never here).
 
-    python collect_lossy_campaign.py <copy of ~/kamiak_jobs/lossy_campaign_dec28>
+    python collect_lossy_campaign.py <copy of ~/kamiak_jobs/lossy_campaign_dec28> [folder]
 Archives the logs of finished solves (gzipped) in lossy_campaign_dec28/<job>/ and writes
-lossy_campaign_dec28/runs.csv. Safe to run again while jobs are still going.
+lossy_campaign_dec28/runs.csv. Safe to run again while jobs are still going. [folder] is another
+name in place of lossy_campaign_dec28, for runs of the same kind (penetration_dec29).
 near_s, near_iteration: first iterate within 0.1% of MA97's final objective with the original
 model's residual within 1e-6 (ieee123) or 1e-5 (campaign_score.py's rule and clocks).
 original_residual: at the end. peak_mib: Ipopt's process, or DDP's largest worker; DDP's
@@ -16,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from solve_records import ddp_records, ipopt_records, read
 
-src, out = Path(sys.argv[1]), Path(__file__).resolve().parent / "lossy_campaign_dec28"
+src, out = Path(sys.argv[1]), Path(__file__).resolve().parent / (sys.argv[2] if len(sys.argv) > 2 else "lossy_campaign_dec28")
 rows, records = [], []
 for job in sorted(src.glob("*/jobs/*/summary.txt")):
     d, name = job.parent, job.parents[2].name
@@ -75,5 +76,5 @@ for column, title in (("full_s", "Full convergence (1e-6)"), ("near_s", "Within 
     for s, T in sorted({k[:2] for k in med}):
         v = {a: statistics.median(med[s, T, a]) for a in ARMS if (s, T, a) in med}
         ddp, ip = ([x for a, x in v.items() if a.startswith("ddp") == is_ddp] for is_ddp in (True, False))
-        print(f"{s:28s} T={T:<4d}", "  ".join(f"{a} {v[a]:.1f} ({len(med[s, T, a])})" for a in v),
+        print(f"{s:34s} T={T:<4d}", "  ".join(f"{a} {v[a]:.1f} ({len(med[s, T, a])})" for a in v),
               f" | {min(ip) / min(ddp):.2f}x" if ddp and ip else "")

@@ -317,3 +317,21 @@ feeder into plain arrays once and sweeps over those, in the same order of arithm
 med2522, med3980, sf6937 and P34U at `T=24` the start is identical to the last bit; measured locally,
 old to new: 0.042 to 0.002 s, 1.59 to 0.021 s, 2.39 to 0.031 s, 3.98 to 0.054 s, 10.4 to 0.27 s. Jobs
 submitted before this change keep the old code; report their start times as such.
+
+## Fewer batteries and PV units on P34U (2026-12-29)
+
+How does the speedup change with the number of batteries? Asked by the user: P34U with batteries and PV on 5%
+and 2.5% of the buses instead of 10%. `lower_penetration_decks.py` writes the two decks,
+`smartds_p34u_xf_common_der5_1ph` and `smartds_p34u_xf_common_der2p5_1ph`:
+
+| Deck | Batteries | PV units | Buses with both | Battery fleet | PV fleet |
+|---|---:|---:|---:|---:|---:|
+| full (10%) | 1,496 | 1,496 | 499 | 40% of load | 40% |
+| 5% | 748 | 748 | 250 | 19.9% | 21.1% |
+| 2.5% | 374 | 374 | 125 | 10.4% | 11.5% |
+
+The units kept are the full deck's with their ratings, chosen by one random order (seed 2034) in each of three
+groups (both, battery only, PV only), so the 2.5% units are among the 5% ones. Network, loads, capacitors, gamma and
+C_B are the full deck's. Runs: `campaign_job.sh` as for the campaign (all six arms, two repeats, `T` = 24, 96, 144
+and 288), folder `~/kamiak_jobs/penetration_dec29` on Kamiak, collected with
+`python kamiak/collect_lossy_campaign.py <copy> penetration_dec29`.
