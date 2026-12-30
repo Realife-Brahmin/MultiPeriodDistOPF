@@ -54,10 +54,7 @@ if len(sys.argv) > 3:
     open(sys.argv[3], "w", newline="\n").write(r"""% Written by experiments/solution_checks_dec29/summarize.py of the code repository.
 \begin{table}[t]
 \centering
-\caption{SPAR-DDP solutions at $T=288$. Power, Energy: share of battery-steps within 1\% of a power or
-energy limit. PV: the same for PV reactive power. $V_{\min}$ buses: buses that reach the lower voltage limit.
-Error: largest voltage difference from OpenDSS. Excess: line losses in the relaxed model that the flows do not
-explain, as a share of all line losses.}
+\caption{SPAR-DDP solutions at $T=288$.}
 \label{tab:solution_checks}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrrrrr@{}}
