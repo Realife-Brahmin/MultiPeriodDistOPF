@@ -19,6 +19,8 @@
 # instead of OpenBLAS: DDP through FILTERDDP_BLAS_LIB, the HSL solvers by preloading it.
 # An arm "ddp-umf" or "ddp-umf-mkl" eliminates the network with UMFPACK instead of the feeder
 # tree (sparse_network_ablation.jl); its solutions are then compared with those of ddp-mkl.
+# An arm "ddp-o<n>" or "ddp-o<n>-mkl" closes the periods one by one on up to n cores instead of
+# merging them in pairs (FILTERDDP_PROCS_ONEBYONE in procs_pass.jl).
 # Start, both solvers: power flow with the batteries at BATTERY_START (0.45) of their
 # rating both ways, net storage power zero. DDP_START (3): its starting prices and
 # battery-bound multipliers (price_start.jl); Ipopt estimates its own.
@@ -67,8 +69,9 @@ for T in $TS; do
         RIGHT=${DDP_RIGHT:-1}; LEND=${DDP_LEND:-8}; SPLIT=${DDP_SPLIT:-3}
         BL=(); [ "$A" != "${A%-mkl}" ] && BL=(FILTERDDP_BLAS_LIB=$MKL/libmkl_rt.so MKL_THREADING_LAYER=INTEL LD_LIBRARY_PATH=$MKL:$IOMP:${LD_LIBRARY_PATH:-})
         case $A in ddp-umf*) BL+=(FILTERDDP_NETWORK_BACKEND=umfpack);; esac
+        ONE=0; ONETH=32; case $A in ddp-o*) ONE=1; ONETH=${A#ddp-o}; ONETH=${ONETH%-mkl};; esac
         case $A in ddp-r?l*) RIGHT=${A#ddp-r}; RIGHT=${RIGHT%%l*}; LEND=${A##*l};; ddp-s?) SPLIT=${A#ddp-s};; esac
-        FILTERDDP_PAIRED_RIGHT=$RIGHT FILTERDDP_PROCS_LEND=$LEND FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
+        FILTERDDP_PROCS_ONEBYONE=$ONE FILTERDDP_PROCS_ONEBYONE_THREADS=$ONETH FILTERDDP_PAIRED_RIGHT=$RIGHT FILTERDDP_PROCS_LEND=$LEND FILTERDDP_PROCS_WORKERS=$W FILTERDDP_PROCS_GC=pass FILTERDDP_PROCS_CHUNKED=1 FILTERDDP_PROCS_BALANCED=1 \
         FILTERDDP_SPLIT_STEP=$SPLIT FILTERDDP_PRICE_START=${DDP_START:-3} FILTERDDP_FINAL_BARRIER=${DDP_FINAL:-1} FILTERDDP_FEASIBILITY_DIAGNOSTIC=1 FILTERDDP_SCREEN_ABLATION_ORIGINAL_BOUNDS=1 \
           PAIRED_WARMUP=full PAIRED_TOL=$TOL env "${BL[@]}" bash $P/examples/power_system/run_paired.sh "$SYS" "$T" procs "$tag" > "$M/run_T${T}_${A}_r$REP.out" 2>&1
         L=$R/parallel_in_time/logs/fddp_${SYS}_T${T}_paired_${tag}.log; O=$R/opendss_check/parsim_${SYS}_T${T}_paired_${tag}.log
