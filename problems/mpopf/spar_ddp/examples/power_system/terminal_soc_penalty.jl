@@ -37,6 +37,10 @@ const GAMMA_TERMINAL_BY_SYSTEM = Dict(
     "smartds_p1u_xf_common_1ph" => 1.28e4,
     # SMART-DS P34U, 2026-12-28 (median B_R 0.024598 p.u.h)
     "smartds_p34u_xf_common_1ph" => 2.85e4,
+    # P34U with batteries and PV on 5% and 2.5% of the buses, 2026-12-29: the full deck's value, so that only the
+    # number of units changes (median ratings 6.12 and 5.93 kW against 6.15)
+    "smartds_p34u_xf_common_der5_1ph"   => 2.85e4,
+    "smartds_p34u_xf_common_der2p5_1ph" => 2.85e4,
 )
 
 # Battery power penalty C_B -- per-system, one number each (user, 2026-09-26).
@@ -61,6 +65,8 @@ const CB_BY_SYSTEM = Dict(
     "ieee9500xf_common_1ph"     => 1.7e-3,
     "smartds_p1u_xf_common_1ph" => 7.3e-4,    # median P_rated 13.705 kW
     "smartds_p34u_xf_common_1ph" => 1.6e-3,   # median P_rated 6.149 kW
+    "smartds_p34u_xf_common_der5_1ph"   => 1.6e-3,
+    "smartds_p34u_xf_common_der2p5_1ph" => 1.6e-3,
 )
 
 """C_B from a REDUCED_CB setting: a number, or "system" for CB_BY_SYSTEM."""
@@ -83,6 +89,8 @@ const NEAR_OPT_PRIMAL_BY_SYSTEM = Dict(
     "ieee9500xf_common_1ph"     => 1e-5,
     "smartds_p1u_xf_common_1ph" => 1e-5,
     "smartds_p34u_xf_common_1ph" => 1e-5,
+    "smartds_p34u_xf_common_der5_1ph"   => 1e-5,
+    "smartds_p34u_xf_common_der2p5_1ph" => 1e-5,
 )
 
 """True when the soft terminal SOC penalty is on (TERMINAL_SOC_SOFT=1).

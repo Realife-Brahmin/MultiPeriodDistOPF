@@ -1,0 +1,35 @@
+Clear
+! smartds_p34u_xf_common_der2p5_1ph: SMART-DS San Francisco sub-region P34U with its service transformers, fed from one
+! supply point. For the single-source models (SPAR-DDP, 2026-12-28); larger than large10kC_1ph.
+!   - the eleven substation transformers of its eight substations start from one high-voltage bus (the original
+!     has one 69 kV sub-transmission network there, from one 230 kV source);
+!   - every tie stays open, as the original operates: the network is radial, one branch per transformer;
+!   - loads (the dataset's own peak hour) are the source deck's, and so are the PV units and batteries,
+!     of which this deck keeps those on 2.5% of the buses each (lower_penetration_decks.py);
+!   - 35 of the 52 capacitor banks stay in service (Capacitor.dss).
+New Circuit.smartds_p34u_xf_common_der2p5_1ph basekv=7.1996 Bus1=sb10_p34uhs1_1247_node_10_6 pu=1.05 phases=1 R1=0 X1=0.00000001 R0=0 X0=0.00000001
+Redirect ../smartds_p34u_xf_1ph/BranchData.dss
+Line.xfmr_sb10_p34uhs3_1247_trans_301.bus1=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb2_p34uhs0_1247_trans_51.bus1=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb7_p34uhs4_1247_trans_212.bus1=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb7_p34uhs4_1247_trans_213.bus1=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb8_p34uhs5_1247_trans_2.bus2=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb8_p34uhs7_1247_trans_2.bus2=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb9_p34uhs2_1247_trans_263.bus1=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb9_p34uhs2_1247_trans_264.bus1=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb9_p34uhs6_1247_trans_263.bus1=sb10_p34uhs1_1247_node_10_6.1
+Line.xfmr_sb9_p34uhs6_1247_trans_264.bus1=sb10_p34uhs1_1247_node_10_6.1
+Redirect ../smartds_p34u_xf_1ph/Ties.dss
+Redirect ../LoadShapeDefault.dss
+Redirect ../LoadShapePVDefault.dss
+Redirect ../smartds_p34u_xf_1ph/Loads.dss
+Redirect ../smartds_p34u_xf_common_1ph/Capacitor.dss     ! 35 of the source deck's 52 banks
+Redirect PVSystem.dss
+Redirect Storage.dss
+
+Set VoltageBases = [12.47]
+Set mode = Daily
+Set stepsize = 1h
+Set number = 1
+
+CalcVoltageBases
