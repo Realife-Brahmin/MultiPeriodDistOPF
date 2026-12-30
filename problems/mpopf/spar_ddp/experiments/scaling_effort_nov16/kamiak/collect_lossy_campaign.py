@@ -4,7 +4,7 @@
     python collect_lossy_campaign.py <copy of ~/kamiak_jobs/lossy_campaign_dec28> [folder]
 Archives the logs of finished solves (gzipped) in lossy_campaign_dec28/<job>/ and writes
 lossy_campaign_dec28/runs.csv. Safe to run again while jobs are still going. [folder] is another
-name in place of lossy_campaign_dec28, for runs of the same kind (penetration_dec29).
+name in place of lossy_campaign_dec28, for runs of the same kind (penetration_dec29, stop_dec29).
 near_s, near_iteration: first iterate within 0.1% of MA97's final objective with the original
 model's residual within 1e-6 (ieee123) or 1e-5 (campaign_score.py's rule and clocks).
 original_residual: at the end. peak_mib: Ipopt's process, or DDP's largest worker; DDP's
@@ -45,7 +45,7 @@ for job in sorted(src.glob("*/jobs/*/summary.txt")):
                          iterations=get(r"iterations=(\d+)"), status=get(r"status=(\w+)"),
                          objective=get(r"objective=([0-9.]+)"), below_limit=get(r"below limit: (\d+)"),
                          above_limit=get(r"above limit: (\d+)"), replay=get(r"execution=(\w+)") or "MISSING",
-                         wall_s=wall, job=name, jobid=jobid, commit=commit[:8], near_s="", near_iteration="",
+                         wall_s=wall, job=name, jobid=jobid, commit=commit[:8] + ("+stop" if "+stop" in commit else ""), near_s="", near_iteration="",
                          original_residual=f"{recs[-1]['original']:.3e}",
                          peak_mib=mem(r"worker_maxrss_mib_max=([\d.]+)" if ddp else r"CENTRAL_IPOPT_MEMORY maxrss_mib=([\d.]+)"),
                          coordinator_mib=mem(r"coordinator_maxrss_mib=([\d.]+)") if ddp else "",

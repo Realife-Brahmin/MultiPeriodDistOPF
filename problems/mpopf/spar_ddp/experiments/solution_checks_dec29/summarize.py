@@ -1,6 +1,9 @@
 """Limits that hold at the optimum and tightness of the relaxation, one row a system and horizon.
 
-    python summarize.py <lossy_campaign_dec28 folder> <folder with the CSVs of run_limits.sh> [table.tex]
+    python summarize.py <campaign folder>[,<rerun folder>] <limits folder>[,<limits of the reruns>] [table.tex]
+
+In the paper: ../scaling_effort_nov16/kamiak/lossy_campaign_dec28,../scaling_effort_nov16/kamiak/stop_dec29
+and limits,limits_stop. A case and method present in the rerun folder replaces the campaign's solves.
 
 Two independent sources: limits_at_optimum.jl reads the saved DDP solutions; the voltage error, import
 error and fictitious losses come from the OpenDSS check that followed each of the 292 solves (DDP: its
@@ -9,22 +12,30 @@ import collections, csv, glob, gzip, os, re, sys
 NAMES = {"ieee123C_1ph": "ieee123", "ieee2522C_1ph": "med2522", "ieee9500xf_common_1ph": "med4k",
          "smartds_p1u_xf_common_1ph": "sf7k", "large10kC_1ph": "large10k", "smartds_p34u_xf_common_1ph": "sf15k"}
 camp, limits = sys.argv[1:3]
-files = glob.glob(camp + "/**/parsim_*.log.gz", recursive=True) + glob.glob(camp + "/**/opendss_*.out", recursive=True)
-check = collections.defaultdict(list)
-for f in files:
+def add(new, all_):                       # a later folder's cases replace the earlier folder's
+    for k, v in new.items(): all_[k] = v
+check, jobs = collections.defaultdict(list), []
+for folder in camp.split(","):
+  files = glob.glob(folder + "/**/parsim_*.log.gz", recursive=True) + glob.glob(folder + "/**/opendss_*.out", recursive=True)
+  new = collections.defaultdict(list); jobs.append(set(re.findall(r"_camp_(\d+)_", " ".join(files))))
+  for f in files:
     t = (gzip.open if f.endswith("gz") else open)(f, "rt", errors="replace").read()
     c = re.search(r"OPENDSS_CHRONOLOGICAL (\S+) \| (\S+) T=(\d+).*?execution=(\w+)", t)
     i = re.search(r"\(([-+\d.]+)%\) \| losses: optimizer ([\d.]+), OpenDSS [\d.]+ kWh, of which not physical ([-\d.]+)", t)
     dv = float(re.search(r"largest difference ([\d.e+-]+) pu", t).group(1))
     bad = re.search(r"below limit: (\d+) of \d+ .*?above limit: (\d+)", t)
     assert c.group(4) == "pass" and bad.group(1) == bad.group(2) == "0", f
-    check[c.group(2), int(c.group(3)), "ddp" if "_ddp" in c.group(1) else "ipopt"].append(
+    new[c.group(2), int(c.group(3)), "ddp" if "_ddp" in c.group(1) else "ipopt"].append(
         (dv, abs(float(i.group(1))), 100 * float(i.group(3)) / float(i.group(2)), float(i.group(3))))
+  add(new, check)
 print("OpenDSS records:", sum(map(len, check.values())), "all pass")
 sol = collections.defaultdict(list)
-for f in glob.glob(limits + "/*.csv"):
+for folder, ids in zip(limits.split(","), jobs):
+  new = collections.defaultdict(list)
+  for f in glob.glob(folder + "/*.csv"):
     for r in csv.DictReader(open(f)):
-        sol[r["system"], int(r["T"])].append(r)
+        if r["run"].split("_")[1] in ids: new[r["system"], int(r["T"])].append(r)   # a rerun's folder also holds copies of older solutions
+  add(new, sol)
 print("DDP solutions:", sum(map(len, sol.values())))
 out = []
 for s in NAMES:
@@ -50,7 +61,7 @@ for k in ("ddp_dv_pu", "ddp_import_err_pct", "ddp_fictitious_loss_pct", "ipopt_d
     print("largest", k, max(o[k] for o in out))
 if len(sys.argv) > 3:
     rows = "\n".join(f"{o['system']} & {o['power_pct']:.0f} & {o['energy_pct']:.0f} & {o['pv_reactive_pct']:.0f} & {o['buses_at_vmin']} & "
-                     f"{float(o['lowest_v_pu']):.3f} & {1e6 * o['ddp_dv_pu']:.2g} & {o['ddp_fictitious_loss_pct']:.3f}\\\\" for o in out if o["T"] == 288)
+                     f"{float(o['lowest_v_pu']):.3f} & {format(1e6 * o['ddp_dv_pu'], '#.2g').rstrip('.')} & {o['ddp_fictitious_loss_pct']:.3f}\\\\" for o in out if o["T"] == 288)
     open(sys.argv[3], "w", newline="\n").write(r"""% Written by experiments/solution_checks_dec29/summarize.py of the code repository.
 \begin{table}[t]
 \centering

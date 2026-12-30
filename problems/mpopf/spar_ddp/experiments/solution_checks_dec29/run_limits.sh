@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs limits_at_optimum.jl on every DDP solution kept by the lossy campaign, one CSV a job folder.
-#   sbatch -p kamiak -n1 -c8 --mem=48G -t 1:00:00 run_limits.sh
+#   sbatch -p kamiak -n1 -c8 --mem=48G -t 1:00:00 run_limits.sh [campaign folder] [output folder]
 set -uo pipefail
-C=$HOME/kamiak_jobs/lossy_campaign_dec28; O=$SLURM_SUBMIT_DIR/limits; mkdir -p "$O"
+C=${1:-$HOME/kamiak_jobs/lossy_campaign_dec28}; O=$SLURM_SUBMIT_DIR/${2:-limits}; mkdir -p "$O"
 export JULIA_DEPOT_PATH=$HOME/kamiak_jobs/block_value_nov17/julia-depot JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 one() {
   d=$1; P=$C/$d/repo/problems/mpopf/spar_ddp
