@@ -23,9 +23,32 @@ Gurobi 14 and MOSEK: best of 8, 16, 32 and 64 threads. Gurobi 13: 16 threads.
   factorization is under a second an iteration (Gurobi's estimate), while an iteration takes 3 to 9 s.
 - One repeat, default settings: a pilot, not evidence for the paper.
 
-## Settings
+## Settings (`tuning/runs.csv`, 20 solves at T = 96, 32 threads, one repeat, all pass OpenDSS)
 
-`conic_job.sh` takes named settings as an arm suffix (`gurobi14-t32-xpresolve1`). The tuning runs try presolve off or
-light, no aggregation, stronger scaling and the homogeneous barrier for Gurobi, and the dual form, no
-linear-dependency check and a scaled objective for MOSEK, on med2522 and large10k at T = 96. MOSEK without presolve is
-left out: on ieee123 at T = 24 it stopped 0.012% above the optimum at the same tolerance.
+`conic_job.sh` takes named settings as an arm suffix (`gurobi14-t32-xpresolve1`). Solve time [s]:
+
+| Setting | med2522 | large10k |
+|---|---|---|
+| Gurobi 14, default | 34.7 | 101.3 |
+| light presolve | 34.4 | 95.5 |
+| no presolve | 32.8 | 234.8 |
+| no aggregation | 37.7 | 99.4 |
+| stronger scaling | 39.4 | 117.6 |
+| homogeneous barrier | 32.4 | 120.8 |
+| MOSEK, default | 36.3 | 97.3 |
+| no linear-dependency check | 36.8 | 95.5 |
+| scaled objective | 33.3 | 117.7 |
+| dual form | 62.6 | 193.5 |
+
+- No setting helps on both systems by more than two runs of the same setting differ (light presolve takes the same
+  iterations to the same answer as the default). The full set uses the defaults.
+- The scaled objective also stops 0.0023% above the others on large10k. MOSEK without presolve was not tried here: on
+  ieee123 at T = 24 it stopped 0.012% above the optimum at the same tolerance.
+- The time is in the iterations: on large10k presolve and ordering take 15 to 29 s, then MOSEK needs 2.9 s an iteration and
+  Gurobi 3 to 9 s.
+
+## Full set
+
+Gurobi 13, Gurobi 14 and MOSEK, defaults, 32 threads, two repeats in opposite order, all six systems at T = 24, 96, 144
+and 288, whole 64-core node reserved as for DDP and Ipopt. Submitted in two batches, the T = 288 cases of the three
+largest systems last.
