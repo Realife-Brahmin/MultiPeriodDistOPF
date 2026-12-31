@@ -86,8 +86,9 @@ were run with `objscale` only. MOSEK runs with its defaults.
 - The DDP version in the paper (pairwise merging only) is slower than MOSEK on sf15k at T = 24 and 96 (91.2 against 50.2 s,
   218.5 against 195.1 s).
 - DDP and the conic solvers ran on different nodes of the same type, except sf15k at T = 144, and nodes differ by up to
-  20%. Every lead but the one on sf15k at T = 24 (1.12) is larger than that; job 32348095 repeats sf15k at T = 24 and 96
-  with DDP and MOSEK on one node.
+  20%. Every lead but the one on sf15k at T = 24 is larger than that, so DDP and MOSEK were repeated on one node
+  (`same_node/`, job 32348095, two runs each): 44.8 against 49.2 s at T = 24 (lead 1.10) and 113.5 against 187.5 s at
+  T = 96 (1.65). DDP is the faster in each run, by a small margin at T = 24.
 - All solvers reach the same objective within 0.0011%.
 - 214 solves end as OPTIMAL and all 220 pass both OpenDSS checks. The other six are Gurobi 13 with its defaults on sf7k
   (T = 24, 96, 144), which stops as sub-optimal; with `objscale` it converges.
