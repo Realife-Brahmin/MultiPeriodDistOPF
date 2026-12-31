@@ -73,13 +73,22 @@ Gurobi 13, Gurobi 14 and MOSEK, defaults, 32 threads, two repeats in opposite or
 and 288, whole 64-core node reserved as for DDP and Ipopt. Submitted in two batches, the T = 288 cases of the three
 largest systems last.
 
-## Full set (`full/`, December 30, in progress)
+## Results of the full set (`full/runs.csv`, 220 solves, December 30)
 
-Two repeats, 32 threads, T = 24, 96, 144, 288; still to come: sf7k and large10k at T=288, sf15k. MOSEK runs with its
-defaults, Gurobi with its defaults and with the objective divided by 1000 (`objscale`); the faster of the two that
-converges is reported. Every row with `replay=pass` passed both OpenDSS checks.
+`solvers_table.md` (written by `compare_solvers.py`) has all 24 cases. Gurobi was run with its defaults and with the
+objective divided by 1000 (`objscale`), the faster of the two that converges is reported; sf7k at T = 288 and all of sf15k
+were run with `objscale` only. MOSEK runs with its defaults.
 
-- Gurobi 13 with its defaults stops on sf7k as sub-optimal (T = 24, 96, 144); with `objscale` it converges.
-- Job 32341801 (sf15k, T = 24 and 96) has `replay=MISSING`: the folder with the source deck was not in the copy on
-  Kamiak, so no OpenDSS check ran. Its times are not for reporting; job 32345720 repeats it. `conic_job.sh` and
-  `campaign_job.sh` now stop when a file that the deck redirects to is missing.
+- DDP (the version with one-by-one closing, `../onebyone_dec30`) is the fastest in all 24 cases. Its lead over the best other
+  solver is 1.12 (sf15k, T = 24) to 7.50 (med4k, T = 288).
+- The best other solver is Ipopt on large10k and on ieee123 at T = 24, and a conic solver in the other 19 cases. There the
+  lead over Ipopt alone overstates DDP's advantage: on sf15k it is 2.1 to 3.1 over Ipopt but 1.1 to 2.3 over MOSEK.
+- The DDP version in the paper (pairwise merging only) is slower than MOSEK on sf15k at T = 24 and 96 (91.2 against 50.2 s,
+  218.5 against 195.1 s).
+- All solvers reach the same objective within 0.0011%.
+- 214 solves end as OPTIMAL and all 220 pass both OpenDSS checks. The other six are Gurobi 13 with its defaults on sf7k
+  (T = 24, 96, 144), which stops as sub-optimal; with `objscale` it converges.
+- Memory: MOSEK needs up to 89 GiB and Gurobi 55 GiB (sf15k, T = 288).
+- Job 32341801 (sf15k, T = 24 and 96) is not in `runs.csv`: the folder with the source deck was missing on Kamiak, so its
+  OpenDSS checks did not run. Job 32345720 repeats it, with checks. `conic_job.sh` and `campaign_job.sh` now stop when a
+  file that the deck redirects to is missing.

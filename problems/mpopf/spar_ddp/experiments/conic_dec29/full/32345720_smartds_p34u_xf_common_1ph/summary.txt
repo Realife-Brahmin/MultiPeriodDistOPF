@@ -1,0 +1,24 @@
+BEGIN T=24 arm=mosek-t32 repeat=1 2026-12-30T18:26:27-08:00
+END T=24 arm=mosek-t32 repeat=1 exit=0 wall=150s | status=OPTIMAL iterations=32 objective=86652.512083606169 solve_time_s=49.620 largest=1.847e-08 solver=11.2.8 maxrss_mib=9756.7  | charge_and_discharge_max_kw=1.292e-05 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=24 arm=gurobi13-t32-xobjscale repeat=1 2026-12-30T18:28:57-08:00
+END T=24 arm=gurobi13-t32-xobjscale repeat=1 exit=0 wall=221s | status=OPTIMAL iterations=47 objective=86652.499840981473 solve_time_s=126.995 largest=1.915e-06 solver=13.0.3 maxrss_mib=6054.2  | charge_and_discharge_max_kw=1.109e-07 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=24 arm=gurobi14-t32-xobjscale repeat=1 2026-12-30T18:32:38-08:00
+END T=24 arm=gurobi14-t32-xobjscale repeat=1 exit=0 wall=194s | status=OPTIMAL iterations=39 objective=86652.505593389433 solve_time_s=98.919 largest=5.221e-09 solver=14.0.0 maxrss_mib=6044.8  | charge_and_discharge_max_kw=8.196e-08 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=24 arm=gurobi14-t32-xobjscale repeat=2 2026-12-30T18:35:52-08:00
+END T=24 arm=gurobi14-t32-xobjscale repeat=2 exit=0 wall=185s | status=OPTIMAL iterations=39 objective=86652.505593389433 solve_time_s=90.498 largest=5.221e-09 solver=14.0.0 maxrss_mib=6039.2  | charge_and_discharge_max_kw=8.196e-08 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=24 arm=gurobi13-t32-xobjscale repeat=2 2026-12-30T18:38:57-08:00
+END T=24 arm=gurobi13-t32-xobjscale repeat=2 exit=0 wall=219s | status=OPTIMAL iterations=47 objective=86652.499840981473 solve_time_s=126.214 largest=1.915e-06 solver=13.0.3 maxrss_mib=6080.3  | charge_and_discharge_max_kw=1.109e-07 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=24 arm=mosek-t32 repeat=2 2026-12-30T18:42:36-08:00
+END T=24 arm=mosek-t32 repeat=2 exit=0 wall=152s | status=OPTIMAL iterations=32 objective=86652.512083606169 solve_time_s=50.828 largest=1.847e-08 solver=11.2.8 maxrss_mib=9068.0  | charge_and_discharge_max_kw=1.292e-05 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=96 arm=mosek-t32 repeat=1 2026-12-30T18:45:08-08:00
+END T=96 arm=mosek-t32 repeat=1 exit=0 wall=483s | status=OPTIMAL iterations=26 objective=87511.381750693850 solve_time_s=195.318 largest=1.304e-08 solver=11.2.8 maxrss_mib=27743.6  | charge_and_discharge_max_kw=9.529e-06 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi13-t32-xobjscale repeat=1 2026-12-30T18:53:11-08:00
+END T=96 arm=gurobi13-t32-xobjscale repeat=1 exit=0 wall=799s | status=OPTIMAL iterations=48 objective=87511.378173952806 solve_time_s=523.431 largest=3.302e-07 solver=13.0.3 maxrss_mib=19731.3  | charge_and_discharge_max_kw=7.571e-08 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi14-t32-xobjscale repeat=1 2026-12-30T19:06:30-08:00
+END T=96 arm=gurobi14-t32-xobjscale repeat=1 exit=0 wall=832s | status=OPTIMAL iterations=54 objective=87511.387967254792 solve_time_s=555.588 largest=3.278e-07 solver=14.0.0 maxrss_mib=19600.6  | charge_and_discharge_max_kw=4.285e-06 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi14-t32-xobjscale repeat=2 2026-12-30T19:20:22-08:00
+END T=96 arm=gurobi14-t32-xobjscale repeat=2 exit=0 wall=831s | status=OPTIMAL iterations=54 objective=87511.387967254792 solve_time_s=555.288 largest=3.278e-07 solver=14.0.0 maxrss_mib=19772.9  | charge_and_discharge_max_kw=4.285e-06 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=gurobi13-t32-xobjscale repeat=2 2026-12-30T19:34:13-08:00
+END T=96 arm=gurobi13-t32-xobjscale repeat=2 exit=0 wall=800s | status=OPTIMAL iterations=48 objective=87511.378173952806 solve_time_s=524.872 largest=3.302e-07 solver=13.0.3 maxrss_mib=19784.6  | charge_and_discharge_max_kw=7.571e-08 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=mosek-t32 repeat=2 2026-12-30T19:47:33-08:00
+END T=96 arm=mosek-t32 repeat=2 exit=0 wall=483s | status=OPTIMAL iterations=26 objective=87511.381750693850 solve_time_s=194.814 largest=1.304e-08 solver=11.2.8 maxrss_mib=27822.0  | charge_and_discharge_max_kw=9.529e-06 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
