@@ -1,0 +1,12 @@
+BEGIN T=24 arm=ddp-auto-b5-mkl repeat=1 2026-12-30T14:54:47-08:00
+END T=24 arm=ddp-auto-b5-mkl repeat=1 wall=352s | solve complete: 44.568 s, iterations=49, status=0 | FilterDDP objective=86652.549827812560 max_equality_residual=4.146e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=1.982e-05 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=24 arm=ddp-auto-b5-mkl repeat=2 2026-12-30T15:00:39-08:00
+END T=24 arm=ddp-auto-b5-mkl repeat=2 wall=348s | solve complete: 44.990 s, iterations=49, status=0 | FilterDDP objective=86652.549827812560 max_equality_residual=4.146e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=1.982e-05 battery_periods=0 | below limit: 0 of 358848 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-auto-b5-mkl repeat=1 2026-12-30T15:06:28-08:00
+END T=96 arm=ddp-auto-b5-mkl repeat=1 wall=709s | solve complete: 114.694 s, iterations=44, status=0 | FilterDDP objective=87511.553858325758 max_equality_residual=1.094e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=96 arm=ddp-auto-b5-mkl repeat=2 2026-12-30T15:18:17-08:00
+END T=96 arm=ddp-auto-b5-mkl repeat=2 wall=707s | solve complete: 113.490 s, iterations=44, status=0 | FilterDDP objective=87511.553858325758 max_equality_residual=1.094e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=8.188e-05 battery_periods=0 | below limit: 0 of 1435392 above limit: 0 execution=pass 
+BEGIN T=144 arm=ddp-auto-b5-mkl repeat=1 2026-12-30T15:30:04-08:00
+END T=144 arm=ddp-auto-b5-mkl repeat=1 wall=899s | solve complete: 168.083 s, iterations=43, status=0 | FilterDDP objective=87613.892088485227 max_equality_residual=2.050e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=1.234e-04 battery_periods=0 | below limit: 0 of 2153088 above limit: 0 execution=pass 
+BEGIN T=144 arm=ddp-auto-b5-mkl repeat=2 2026-12-30T15:45:03-08:00
+END T=144 arm=ddp-auto-b5-mkl repeat=2 wall=894s | solve complete: 167.079 s, iterations=43, status=0 | FilterDDP objective=87613.892088485227 max_equality_residual=2.050e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=1.234e-04 battery_periods=0 | below limit: 0 of 2153088 above limit: 0 execution=pass 

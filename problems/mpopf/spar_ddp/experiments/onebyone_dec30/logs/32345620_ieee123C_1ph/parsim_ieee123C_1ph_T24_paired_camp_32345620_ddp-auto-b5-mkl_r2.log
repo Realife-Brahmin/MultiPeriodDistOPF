@@ -1,0 +1,31 @@
+OPENDSS_CHECK parsim_ieee123C_1ph_T24_paired_camp_32345620_ddp-auto-b5-mkl_r2 | ieee123C_1ph T=24 | converged=true | source 1.05 pu in the DSS file, 1.05 used | devices on the substation bus skipped: 0 | PV kW, DSS against instance: 1.8e-15 | line C1 0 nF
+OPENDSS_SCOPE network_snapshot_only live_storage=false energy_carried=false
+    t   P_opf kW   P_dss kW   diff %  loss_opf  loss_dss   fict kW    dV max Vmin dss Vmax dss    low   high
+    1    1488.33    1488.33   0.0000    38.586    38.586     0.000  8.33e-09   1.0138   1.0500      0      0
+    2    1190.94    1190.94   0.0000    24.877    24.877     0.000  7.63e-09   1.0212   1.0500      0      0
+    3    1034.04    1034.04   0.0000    18.907    18.907     0.000  6.97e-09   1.0248   1.0500      0      0
+    4    1062.66    1062.66   0.0000    19.969    19.968     0.000  6.34e-09   1.0238   1.0500      0      0
+    5     920.08     920.08   0.0000    15.053    15.053     0.000  6.15e-09   1.0266   1.0500      0      0
+    6     807.56     807.56   0.0000    11.809    11.809     0.000  5.76e-09   1.0286   1.0500      0      0
+    7     668.14     668.14   0.0000     8.423     8.423     0.000  5.88e-09   1.0305   1.0500      0      0
+    8     624.14     624.14   0.0000     7.652     7.652     0.000  5.87e-09   1.0292   1.0500      0      0
+    9     678.45     678.45   0.0000     9.277     9.277     0.000  5.94e-09   1.0250   1.0500      0      0
+   10     735.71     735.71   0.0000    11.299    11.299     0.000  6.11e-09   1.0201   1.0500      0      0
+   11     680.77     680.77   0.0000    10.496    10.496     0.000  6.50e-09   1.0186   1.0500      0      0
+   12     651.81     651.81   0.0000    10.001    10.001     0.000  7.00e-09   1.0184   1.0500      0      0
+   13     650.51     650.51   0.0000     9.570     9.570     0.000  7.87e-09   1.0202   1.0500      0      0
+   14     677.24     677.24   0.0000     9.507     9.507     0.000  9.17e-09   1.0232   1.0500      0      0
+   15     730.61     730.61   0.0000    10.242    10.242     0.000  1.04e-08   1.0259   1.0500      0      0
+   16     807.21     807.21   0.0000    11.951    11.951     0.000  1.20e-08   1.0275   1.0500      0      0
+   17    1048.10    1048.10   0.0000    19.537    19.537     0.000  1.34e-08   1.0241   1.0500      0      0
+   18    1300.28    1300.28   0.0000    29.533    29.533     0.000  1.43e-08   1.0185   1.0500      0      0
+   19    1329.57    1329.57   0.0000    30.822    30.822     0.000  1.47e-08   1.0178   1.0500      0      0
+   20    1258.57    1258.57   0.0000    27.649    27.649     0.000  1.43e-08   1.0196   1.0500      0      0
+   21    1093.94    1093.94   0.0000    21.002    21.002     0.000  1.33e-08   1.0236   1.0500      0      0
+   22     946.38     946.38   0.0000    15.808    15.808     0.000  1.21e-08   1.0273   1.0500      0      0
+   23     798.82     798.82   0.0000    11.443    11.443     0.000  1.07e-08   1.0303   1.0500      0      0
+   24     519.71     519.71   0.0000     5.084     5.084     0.000  9.46e-09   1.0364   1.0500      0      0
+OPENDSS_SUMMARY parsim_ieee123C_1ph_T24_paired_camp_32345620_ddp-auto-b5-mkl_r2 | import: optimizer 21703.57 kWh, OpenDSS 21703.57 kWh (+0.0000%) | losses: optimizer 388.50, OpenDSS 388.50 kWh, of which not physical 0.00 kWh
+OPENDSS_SUMMARY parsim_ieee123C_1ph_T24_paired_camp_32345620_ddp-auto-b5-mkl_r2 | voltage: largest difference 1.47e-08 pu | OpenDSS range 1.0138-1.0500 pu (optimizer lowest 1.0138) | below limit: 0 of 3048 bus-periods, worst 0.00e+00 pu | above limit: 0, worst 0.00e+00 pu (tolerance 1e-04)
+OPENDSS_SUMMARY parsim_ieee123C_1ph_T24_paired_camp_32345620_ddp-auto-b5-mkl_r2 | objective: optimizer 2952.880476, with OpenDSS import 2952.880166 (-0.0000%)
+OPENDSS_CHRONOLOGICAL parsim_ieee123C_1ph_T24_paired_camp_32345620_ddp-auto-b5-mkl_r2 | ieee123C_1ph T=24 batteries=51 efficiency=0.95 | execution=pass converged=true | battery power not delivered: 3.87e-09 kW at most, 0 battery-periods | energy: OpenDSS against optimizer (x) 2.27e-05 kWh, cut short in 0 battery-periods, outside limits 0.00e+00 kWh | voltage: largest difference 1.47e-08 pu, bus-periods outside limits 0 | import: largest difference 1.61e-04 kW | cost 2922.740059 replayed, 2922.740370 commanded (-0.0000%) | 2 s
