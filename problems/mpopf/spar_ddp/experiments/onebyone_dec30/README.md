@@ -58,8 +58,24 @@ Seconds, both columns of a pair on the same node. Iterations and objectives are 
 The gain is on the systems with many batteries: sf15k 51% to 20% and large10k 39% to 0%, shrinking with T. A solve
 closes T periods one after the other, so this part grows in proportion to T, as Ipopt's time does. The lead over
 Ipopt therefore stops growing after T=96 on these two systems (sf15k 3.06, 3.06, 2.87). The merges grow more slowly
-with T but start from a much higher cost. On the other systems the choice changes little, within the 13% between nodes.
+with T but start from a much higher cost. On the other systems the choice changes little, within the difference between nodes (up to 20%).
 The paper's runs and these were on different nodes; the same-node pairs are in the table above.
+
+## Fewer batteries on sf15k (`penetration/`)
+
+sf15k with batteries and PV on 5% and 2.5% of the buses, two runs each, both versions in the same job (32346165 to
+32346168). All 32 solves pass both OpenDSS checks, with the iterations and objectives of `penetration_dec29`.
+
+| batteries on | T = 24 | T = 96 | T = 144 | T = 288 |
+|---|---|---|---|---|
+| 5% | -21% | -11% | 0% (merges taken) | +1% (merges taken) |
+| 2.5% | -2% | +1% (merges taken) | 0% (merges taken) | +3% (merges taken) |
+
+Change of the solve time with `auto` against merges only. With fewer batteries the matrices are smaller, the serial
+closing gains less from many cores and the merges win sooner. `penetration/table.md` has the times and the leads over
+Ipopt. Job 32346167 was preempted after 10 solves and restarted from the start on another node; only the second
+attempt is used. The same version took 55 s at 2.5%, T = 144 in `penetration_dec29` and 66 s here, so compare times
+within a job only.
 
 ## Code of these runs
 

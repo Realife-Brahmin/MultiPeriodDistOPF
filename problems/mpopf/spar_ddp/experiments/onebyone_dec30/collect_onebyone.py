@@ -1,11 +1,13 @@
-"""python collect_onebyone.py <folder of job folders> <out.csv>: one row per solve, from the job summaries and the solver logs."""
+"""python collect_onebyone.py <folder of job folders> <out.csv>: one row per solve, from the job summaries and the solver logs.
+A job that Slurm preempted and restarted repeats its first solve in the summary: only the last attempt counts, the logs are its."""
 import csv, glob, os, re, sys
 src, out = sys.argv[1], sys.argv[2]
 rows = []
 for s in sorted(glob.glob(os.path.join(src, "*", "summary.txt"))):
     d = os.path.dirname(s); job, system = os.path.basename(d).split("_", 1)
     node = re.search(r"\bcn\d+", open(os.path.join(d, "hardware.txt")).read())
-    for line in open(s):
+    lines = open(s).read().splitlines(); first = lines[0].rsplit(" ", 1)[0] + " "             # BEGIN line without its time
+    for line in lines[max(i for i, l in enumerate(lines) if l.startswith(first)):]:
         m = re.match(r"END T=(\d+) arm=(\S+) repeat=(\d+) wall=(\d+)s", line)
         if not m: continue
         T, arm, rep, wall = m.groups()
