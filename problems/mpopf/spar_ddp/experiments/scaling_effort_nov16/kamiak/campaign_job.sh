@@ -99,11 +99,12 @@ for T in $TS; do
     done
   done
 done
-# tree against UMFPACK: same convergence, objective and trajectory
+# tree against UMFPACK: same convergence, objective and trajectory (BASE: the first arm with the tree)
+BASE=$(echo $ARMS | tr ' ' '\n' | grep '^ddp' | grep -v umf | head -1)
 SD=$R/kkt_ordering/captures/solutions
 for T in $TS; do for REP in $(seq 1 ${DDP_REPS:-2}); do for A in $ARMS; do
   case $A in ddp-umf*) ;; *) continue;; esac
-  a=${SYS}_T${T}_paired_camp_${SLURM_JOB_ID}_ddp-mkl_r$REP; b=${SYS}_T${T}_paired_camp_${SLURM_JOB_ID}_${A}_r$REP
+  a=${SYS}_T${T}_paired_camp_${SLURM_JOB_ID}_${BASE}_r$REP; b=${SYS}_T${T}_paired_camp_${SLURM_JOB_ID}_${A}_r$REP
   julia --startup-file=no --project=$P $P/experiments/tree_ablation/validate_pair.jl $SD/sol_parsim_$a.jls $SD/sol_parsim_$b.jls \
     $R/parallel_in_time/logs/fddp_$a.log $R/parallel_in_time/logs/fddp_$b.log > "$M/pair_T${T}_${A}_r$REP.txt" 2>&1
   echo "PAIR T=$T arm=$A repeat=$REP $(grep -E 'TREE_ABLATION_PAIR_PASS|ERROR' "$M/pair_T${T}_${A}_r$REP.txt" | head -1)" >> "$M/summary.txt"
