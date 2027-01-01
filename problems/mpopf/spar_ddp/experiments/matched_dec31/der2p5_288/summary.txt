@@ -1,0 +1,12 @@
+BEGIN T=288 arm=ddp-auto-b5-mkl repeat=1 2026-12-31T22:40:03-08:00
+END T=288 arm=ddp-auto-b5-mkl repeat=1 wall=1007s | solve complete: 149.591 s, iterations=62, status=0 | FilterDDP objective=99628.352569365117 max_equality_residual=3.467e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=2.467e-04 battery_periods=0 | below limit: 0 of 4306176 above limit: 0 execution=pass 
+BEGIN T=288 arm=ma57-mkl repeat=1 2026-12-31T22:56:50-08:00
+END T=288 arm=ma57-mkl repeat=1 wall=2881s | status=LOCALLY_SOLVED iterations=54 objective=99628.156029075297 solve_time_s=1083.216 | charge_and_discharge_max_kw=2.141e-04 battery_periods=0 | below limit: 0 of 4306176 above limit: 0 execution=pass 
+BEGIN T=288 arm=ma97 repeat=1 2026-12-31T23:44:51-08:00
+END T=288 arm=ma97 repeat=1 wall=2821s | status=LOCALLY_SOLVED iterations=54 objective=99628.156029075297 solve_time_s=1051.905 | charge_and_discharge_max_kw=2.141e-04 battery_periods=0 | below limit: 0 of 4306176 above limit: 0 execution=pass 
+BEGIN T=288 arm=ma97 repeat=2 2027-01-01T00:31:52-08:00
+END T=288 arm=ma97 repeat=2 wall=2868s | status=LOCALLY_SOLVED iterations=54 objective=99628.156029075297 solve_time_s=1072.239 | charge_and_discharge_max_kw=2.141e-04 battery_periods=0 | below limit: 0 of 4306176 above limit: 0 execution=pass 
+BEGIN T=288 arm=ma57-mkl repeat=2 2027-01-01T01:19:40-08:00
+END T=288 arm=ma57-mkl repeat=2 wall=3121s | status=LOCALLY_SOLVED iterations=54 objective=99628.156029075297 solve_time_s=1170.349 | charge_and_discharge_max_kw=2.141e-04 battery_periods=0 | below limit: 0 of 4306176 above limit: 0 execution=pass 
+BEGIN T=288 arm=ddp-auto-b5-mkl repeat=2 2027-01-01T02:11:41-08:00
+END T=288 arm=ddp-auto-b5-mkl repeat=2 wall=1015s | solve complete: 150.976 s, iterations=62, status=0 | FilterDDP objective=99628.352569365117 max_equality_residual=3.467e-07 | end mu=1.000000000e-07 | charge_and_discharge_max_kw=2.467e-04 battery_periods=0 | below limit: 0 of 4306176 above limit: 0 execution=pass 
